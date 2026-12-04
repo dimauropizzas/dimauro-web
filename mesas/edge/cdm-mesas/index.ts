@@ -7,7 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
 const TENANT = 45;
-const MESA_RE = /^(0[1-9]|1[0-3])$/;
+const MESA_RE = /^(0[1-9]|1[0-9]|20)$/;
 const CLAVE_RE = /^[0-9a-f]{20}$/;
 const ORIGENES = new Set(['https://dimauro.cl', 'https://www.dimauro.cl', 'https://web-production-08dc8838.up.railway.app']);
 

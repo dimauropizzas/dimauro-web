@@ -58,7 +58,7 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
   var API = 'https://fnxflyrtedpigkcyhrbz.supabase.co/functions/v1/cdm-mesas';
   var qs = new URLSearchParams(location.search);
   var n = qs.get('mesa') || '', k = qs.get('k') || '';
-  var formato = /^(0[1-9]|1[0-3])$/.test(n) && /^[0-9a-f]{20}$/.test(k);
+  var formato = /^(0[1-9]|1[0-9]|20)$/.test(n) && /^[0-9a-f]{20}$/.test(k);
   var valida = false; // solo true cuando el servidor confirma la mesa y su clave
   var sector = '';
   var $ = function (id) { return document.getElementById(id); };
