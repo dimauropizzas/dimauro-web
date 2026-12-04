@@ -1291,7 +1291,8 @@ function pkn(k){return t('pack.'+k+'.name')}
 var CENA=50000, MP=15000, PC=28000, BL=15000;
 function cdmDia(q){var L=(q&&q.l&&q.l!=='n')?(q.ln||0):0,C=(q&&q.c==='c')?(q.cn||0):0,pr=Math.min(L,C);return {L:L,C:C,v:pr*PC+(L+C-2*pr)*MP}}
 function cdmTxt(q){var x=cdmDia(q),a=[];if(x.L)a.push((q.l==='b'?t('m.box'):t('m.lunch'))+' '+x.L);if(x.C)a.push(t('m.dinner')+' '+x.C);return a.join(' + ')}
-var LIB={nav:{m:false,t:true,r:true},ny:{m:false,t:false,r:false}};
+/* Navidad (23–27 dic): se vende como escapada de 4 noches y también por noche suelta, a la misma tarifa por noche de la escapada (alta). Año Nuevo: solo escapada. La regla real la aplica el motor (alojamiento_paquetes.solo_paquete). */
+var LIB={nav:{m:true,t:true,r:true},ny:{m:false,t:false,r:false}};
 var BLOQ={'2026-12-12':['t'],'2026-12-13':['t']};
 function tipoNoche(iso){
   if(iso>='2026-12-02'&&iso<='2026-12-22')return 'baja';
