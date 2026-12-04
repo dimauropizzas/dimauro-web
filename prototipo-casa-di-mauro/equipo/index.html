@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#10382c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mesas CDM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/equipo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/equipo/icon-192.png">
+<link rel="icon" href="/equipo/icon-192.png">
+<title>Mesas · Casa Di Mauro</title>
+<style>
+:root{--crema:#f6f0e1;--crema2:#e8ddc4;--verde:#10382c;--verde2:#1d5a43;--oro:#b98f2f;--oro2:#e4b94d;--rojo:#a8321c;--tinta:#10382c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--tinta);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer}
+.oculto{display:none!important}
+header.top{position:sticky;top:0;z-index:5;background:var(--verde);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--oro)}
+header.top img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:contain;padding:2px}
+header.top .t{flex:1;min-width:0}
+header.top b{display:block;font:700 17px Georgia,serif}
+header.top small{color:var(--crema2)}
+.ib{background:transparent;border:1px solid var(--oro);color:var(--oro2);border-radius:10px;padding:7px 10px;font-size:14px}
+.ib.on{background:var(--oro);color:var(--verde)}
+.wrap{max-width:720px;margin:auto;padding:12px 12px 0}
+/* login */
+#login{max-width:400px;margin:auto;padding:36px 22px;text-align:center}
+#login img{width:96px;height:96px;border-radius:50%;background:#fff;border:2px solid var(--oro);padding:4px;object-fit:contain}
+#login h1{font:700 26px Georgia,serif;margin:16px 0 4px}
+#login p{color:#4a5a50;margin:6px 0 16px}
+input[type=email],input[type=text],input[type=tel],select{width:100%;padding:14px;border:1px solid var(--oro);border-radius:12px;background:#fff;font-size:18px;color:var(--tinta)}
+#codigo{letter-spacing:.35em;text-align:center;font-size:24px}
+.btn{display:block;width:100%;margin-top:12px;background:var(--verde);color:#fff;border:1px solid var(--oro);border-radius:12px;padding:14px;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--oro)}
+.btn.sec{background:transparent;color:var(--verde);box-shadow:none}
+.btn[disabled]{opacity:.6}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px;text-align:left}
+.msg.err{background:#f6e0d9;color:#7a2a17;border:1px solid #dba99a}
+.msg.ok{background:#e2eed8;color:#1d4a2c;border:1px solid #a9c79a}
+.msg.info{background:var(--crema2);color:#4d3d17;border:1px solid #c5af77}
+/* tablero */
+.resumen{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.chip{background:var(--crema2);border:1px solid #c5af77;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.chip.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+h2{font:700 18px Georgia,serif;margin:16px 0 8px}
+.sinllamados{background:#fff;border:1px dashed #c5af77;border-radius:14px;padding:16px;text-align:center;color:#4a5a50}
+.llamado{background:#fff;border:2px solid var(--oro);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.llamado.urg{border-color:var(--rojo);animation:pulso 1.2s infinite}
+.llamado.cuenta .num{background:var(--oro);color:var(--verde)}
+.llamado.tomado{border-color:#9bb8a8;background:#f3f8f4;animation:none}
+.num{flex:none;width:54px;height:54px;border-radius:14px;background:var(--verde);color:#fff;display:grid;place-items:center;font:700 24px Georgia,serif}
+.llamado .info{flex:1;min-width:0}
+.llamado .info b{display:block;font-size:17px}
+.llamado .info span{font-size:14px;color:#4a5a50}
+.espera{font-variant-numeric:tabular-nums;font-weight:700}
+.llamado .acc{flex:none;display:grid;gap:6px}
+.tomar{background:var(--verde);color:#fff;border:1px solid var(--oro);border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px}
+.listo{background:var(--verde2);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+@keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(168,50,28,.45)}50%{box-shadow:0 0 0 8px rgba(168,50,28,0)}}
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px}
+.mesa{background:#fff;border:1px solid #c5af77;border-radius:14px;padding:10px 6px;text-align:center;min-height:86px}
+.mesa b{display:block;font:700 26px Georgia,serif}
+.mesa small{display:block;color:#4a5a50;font-size:12px;margin-top:2px}
+.mesa.ocupada{background:var(--crema2);border-color:var(--oro)}
+.mesa.llama{background:#fbe9e3;border-color:var(--rojo)}
+.mesa.cuenta{background:#fbf0cf;border-color:var(--oro)}
+.mesa .badge{display:inline-block;margin-top:3px;background:var(--rojo);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.mesa .badge.c{background:var(--oro);color:var(--verde)}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(16,56,44,.55);z-index:20;display:flex;align-items:flex-end}
+#sheet .in{background:var(--crema);width:100%;max-width:720px;margin:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.fila{background:#fff;border:1px solid #c5af77;border-radius:12px;padding:10px;margin-bottom:8px}
+.fila label{display:block;font-size:13px;color:#4a5a50;margin:6px 0 2px}
+.fila .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--crema2)}
+.tag.v{background:#e2eed8}.tag.a{background:#fbf0cf}
+#alerta{position:fixed;left:0;right:0;top:0;z-index:30;background:var(--rojo);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;font-weight:700;font-size:18px;text-align:center}
+.avisos{background:#fff;border:1px solid var(--oro);border-radius:14px;padding:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div id="login" class="oculto">
+  <img src="/img/logo.webp" alt="Casa Di Mauro">
+  <h1>Gestión de Mesas</h1>
+  <p>Acceso del equipo de Casa Di Mauro</p>
+  <div id="paso1">
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Tu correo" autocapitalize="off">
+    <button class="btn" id="enviarCodigo">Recibir código</button>
+  </div>
+  <div id="paso2" class="oculto">
+    <p>Te enviamos un código a <b id="emailMostrado"></b>. Ingrésalo aquí.</p>
+    <input id="codigo" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="········">
+    <button class="btn" id="verificar">Entrar</button>
+    <button class="btn sec" id="otroCorreo">Usar otro correo</button>
+  </div>
+  <div id="loginMsg"></div>
+</div>
+
+<div id="app" class="oculto">
+  <header class="top">
+    <img src="/img/logo.webp" alt="">
+    <div class="t"><b>Mesas · Casa Di Mauro</b><small id="quien"></small></div>
+    <button class="ib" id="btnSonido">🔇 Sonido</button>
+    <button class="ib" id="btnMenu">☰</button>
+  </header>
+  <div class="wrap">
+    <div id="avisosBox" class="avisos oculto"></div>
+    <div id="conexion" class="msg err oculto">Sin conexión con el servidor. Los llamados nuevos no se verán hasta que vuelva la señal.</div>
+    <div class="resumen" id="resumen"></div>
+    <h2 id="tCaja" class="oculto">Cuentas · prioridad de caja</h2>
+    <div id="cuentas"></div>
+    <h2>Llamados pendientes</h2>
+    <div id="llamados"></div>
+    <h2>Las 13 mesas</h2>
+    <div class="mesas" id="mesas"></div>
+  </div>
+</div>
+
+<div id="sheet" class="oculto"><div class="in" id="sheetIn"></div></div>
+<div id="alerta" class="oculto"></div>
+
+<script>
+(function () {
+'use strict';
+var SUPA = 'https://fnxflyrtedpigkcyhrbz.supabase.co';
+var KEY = 'sb_publishable_QnmcNhmmPGNexfNJWG1UBw_62zsGxwX';
+var API = SUPA + '/functions/v1/cdm-mesas';
+var LS = 'cdm_equipo_sesion';
+var $ = function (id) { return document.getElementById(id); };
+var ses = null, yo = null, cfg = { plazo_cuenta_s: 60, reaviso_atencion_s: 90 }, vapid = null;
+var panel = null, offset = 0, sonido = localStorage.getItem('cdm_sonido') === '1', vistos = {}, ultimoBip = 0;
+var ctx = null, timerPanel = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function msg(el, tipo, t) { el.innerHTML = t ? '<div class="msg ' + tipo + '">' + esc(t) + '</div>' : ''; }
+
+/* ───────── sesión (código por correo; sin contraseñas) ───────── */
+function guardar(s) { ses = s; if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); }
+function cargar() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
+function authFetch(path, body) {
+  return fetch(SUPA + '/auth/v1' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+}
+function desdeToken(d) { return { access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (d.expires_in || 3600) * 1000 }; }
+function refrescar() {
+  if (!ses || !ses.refresh) return Promise.resolve(false);
+  return authFetch('/token?grant_type=refresh_token', { refresh_token: ses.refresh }).then(function (x) {
+    if (x.ok && x.d.access_token) { guardar(desdeToken(x.d)); return true; }
+    if (x.d && (x.d.error_code === 'refresh_token_not_found' || x.d.error_code === 'refresh_token_already_used' || x.d.error === 'invalid_grant')) guardar(null);
+    return false;
+  }).catch(function () { return false; });
+}
+function api(accion, extra) {
+  var cuerpo = Object.assign({ accion: accion }, extra || {});
+  function una() {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (ses && ses.access) }, body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json().then(function (d) { d._s = r.status; return d; }); });
+  }
+  var previo = (ses && ses.exp - Date.now() < 60000) ? refrescar() : Promise.resolve();
+  return previo.then(una).then(function (d) {
+    if (d._s === 401) return refrescar().then(function (ok) { if (!ok) { guardar(null); mostrarLogin(); return d; } return una(); });
+    return d;
+  });
+}
+
+/* ───────── pantallas ───────── */
+function mostrarLogin() {
+  clearInterval(timerPanel); timerPanel = null;
+  $('app').classList.add('oculto'); $('login').classList.remove('oculto');
+  $('paso1').classList.remove('oculto'); $('paso2').classList.add('oculto');
+}
+$('enviarCodigo').onclick = function () {
+  var email = $('email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg($('loginMsg'), 'err', 'Escribe tu correo completo.');
+  var b = $('enviarCodigo'); b.disabled = true; msg($('loginMsg'), 'info', 'Enviando código…');
+  authFetch('/otp', { email: email, create_user: true }).then(function (x) {
+    b.disabled = false;
+    if (!x.ok) return msg($('loginMsg'), 'err', 'No pudimos enviar el código. Espera un minuto e intenta de nuevo.');
+    $('emailMostrado').textContent = email; $('paso1').classList.add('oculto'); $('paso2').classList.remove('oculto');
+    msg($('loginMsg'), 'ok', 'Código enviado. Revisa tu correo (y la carpeta de spam).'); $('codigo').focus();
+  }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
+};
+$('otroCorreo').onclick = function () { $('paso2').classList.add('oculto'); $('paso1').classList.remove('oculto'); msg($('loginMsg'), '', ''); };
+$('verificar').onclick = function () {
+  var token = $('codigo').value.replace(/\D/g, ''), email = $('emailMostrado').textContent;
+  if (token.length < 6) return msg($('loginMsg'), 'err', 'Ingresa el código completo.');
+  var b = $('verificar'); b.disabled = true;
+  authFetch('/verify', { type: 'email', email: email, token: token }).then(function (x) {
+    b.disabled = false;
+    if (!x.ok || !x.d.access_token) return msg($('loginMsg'), 'err', 'Código incorrecto o vencido. Pide uno nuevo.');
+    guardar(desdeToken(x.d)); msg($('loginMsg'), '', ''); iniciar();
+  }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
+};
+
+function iniciar() {
+  api('yo').then(function (d) {
+    if (d._s === 403) {
+      guardar(null); mostrarLogin();
+      return msg($('loginMsg'), 'err', 'Este correo todavía no está habilitado. Pide a Carola o a Mauro que lo agreguen.');
+    }
+    if (!d.ok) { if (d._s === 401) return; return msg($('loginMsg'), 'err', 'No pudimos conectar. Intenta de nuevo.'); }
+    yo = d.yo; cfg = d.config || cfg; vapid = d.vapid;
+    $('login').classList.add('oculto'); $('app').classList.remove('oculto');
+    $('quien').textContent = yo.nombre + ' · ' + ({ admin: 'Administración', supervision: 'Supervisión', garzona: 'Atención' }[yo.nivel] || '') + (yo.prioridad_caja ? ' · Caja' : '');
+    pintarSonido();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/equipo/sw.js', { scope: '/equipo/' }).then(function () { return sincronizarPush(false); }).catch(function () {});
+    cargarPanel(); clearInterval(timerPanel); timerPanel = setInterval(cargarPanel, 3000);
+  });
+}
+
+/* ───────── tablero ───────── */
+function cargarPanel() {
+  if (document.hidden && Date.now() - ultimoBip < 0) return;
+  api('panel').then(function (d) {
+    if (!d || !d.ok) { if (d && d._s !== 401) $('conexion').classList.remove('oculto'); return; }
+    $('conexion').classList.add('oculto');
+    offset = Date.parse(d.ahora) - Date.now(); panel = d; cfg = d.config || cfg; pintar(); revisarAlertas();
+  }).catch(function () { $('conexion').classList.remove('oculto'); });
+}
+function ahora() { return Date.now() + offset; }
+function seg(iso) { return Math.max(0, Math.floor((ahora() - Date.parse(iso)) / 1000)); }
+function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+
+function llamadosPlanos() {
+  var out = [];
+  (panel ? panel.mesas : []).forEach(function (m) { m.llamados.forEach(function (l) { out.push({ m: m, l: l }); }); });
+  return out;
+}
+// ¿Debe sonar/alertar este llamado para esta persona? La cuenta es primero de caja; al vencer el plazo, de todos.
+function relevante(x) {
+  if (x.l.estado !== 'pendiente') return false;
+  if (x.l.motivo === 'cuenta') return yo.prioridad_caja || seg(x.l.creado_en) >= cfg.plazo_cuenta_s;
+  return true;
+}
+function pintar() {
+  var todos = llamadosPlanos(), pend = todos.filter(function (x) { return x.l.estado === 'pendiente'; });
+  var ocup = panel.mesas.filter(function (m) { return m.ocupada; }).length;
+  $('resumen').innerHTML = '<span class="chip ' + (pend.length ? 'rojo' : '') + '">' + pend.length + ' sin atender</span><span class="chip">' + ocup + ' ocupadas</span><span class="chip">' + (panel.mesas.length - ocup) + ' libres</span>';
+  document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Mesas · Casa Di Mauro';
+  if (navigator.setAppBadge) { if (pend.length) navigator.setAppBadge(pend.length).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); }
+
+  var cuentas = todos.filter(function (x) { return x.l.motivo === 'cuenta'; }), otros = todos.filter(function (x) { return x.l.motivo !== 'cuenta'; });
+  $('tCaja').classList.toggle('oculto', !(yo.prioridad_caja || yo.nivel !== 'garzona') || !cuentas.length);
+  $('cuentas').innerHTML = (yo.prioridad_caja || yo.nivel !== 'garzona') ? cuentas.map(tarjeta).join('') : '';
+  var lista = (yo.prioridad_caja || yo.nivel !== 'garzona') ? otros : todos;
+  $('llamados').innerHTML = lista.length ? lista.map(tarjeta).join('') : '<div class="sinllamados">Sin llamados pendientes. 🌿</div>';
+  $('mesas').innerHTML = panel.mesas.map(function (m) {
+    var c = m.llamados.filter(function (l) { return l.motivo === 'cuenta'; })[0], a = m.llamados.filter(function (l) { return l.motivo !== 'cuenta'; })[0];
+    var clase = 'mesa' + (m.ocupada ? ' ocupada' : '') + (a && a.estado === 'pendiente' ? ' llama' : '') + (c ? ' cuenta' : '');
+    var sub = !m.ocupada ? 'Libre' : (a ? (a.estado === 'pendiente' ? 'Llama' : 'Atiende ' + esc(a.tomado_por_nombre)) : (m.atendida ? 'Atendida' : 'Llegó'));
+    return '<button class="' + clase + '" data-m="' + m.mesa_id + '"><b>' + esc(m.codigo) + '</b><small>' + sub + '</small>' + (c ? '<span class="badge c">cuenta</span>' : '') + (a && a.estado === 'pendiente' ? '<span class="badge">' + mmss(seg(a.creado_en)) + '</span>' : '') + '</button>';
+  }).join('');
+}
+function tarjeta(x) {
+  var l = x.l, m = x.m, pend = l.estado === 'pendiente', cuenta = l.motivo === 'cuenta';
+  var urg = pend && seg(l.creado_en) > 120;
+  var quien = pend ? 'Esperando que alguien lo tome' : (l.mio ? 'Lo atiendes tú' : 'Lo atiende ' + esc(l.tomado_por_nombre));
+  var btn = pend ? '<button class="tomar" data-tomar="' + l.id + '">Tomar</button>' : (l.mio || yo.nivel !== 'garzona' ? '<button class="listo" data-resolver="' + l.id + '">Listo</button>' : '');
+  return '<div class="llamado ' + (cuenta ? 'cuenta ' : '') + (pend ? (urg ? 'urg' : '') : 'tomado') + '"><div class="num">' + esc(m.codigo) + '</div><div class="info"><b>Mesa ' + esc(m.codigo) + (cuenta ? ' solicita su cuenta' : ' solicita atención') + '</b><span>' + quien + ' · espera <span class="espera" data-t="' + (l.tomado_en || '') + '" data-c="' + l.creado_en + '">' + mmss(l.tomado_en ? Math.max(0, Math.floor((Date.parse(l.tomado_en) - Date.parse(l.creado_en)) / 1000)) : seg(l.creado_en)) + '</span></span></div><div class="acc">' + btn + '</div></div>';
+}
+setInterval(function () { // cronómetros en vivo sin esperar al servidor
+  var els = document.querySelectorAll('.espera[data-c]');
+  for (var i = 0; i < els.length; i++) if (!els[i].dataset.t) els[i].textContent = mmss(seg(els[i].dataset.c));
+}, 1000);
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-tomar],[data-resolver],[data-m],[data-cerrar]'); if (!t) return;
+  if (t.dataset.tomar) accion('tomar', { llamado: t.dataset.tomar }, t);
+  else if (t.dataset.resolver) accion('resolver', { llamado: t.dataset.resolver }, t);
+  else if (t.dataset.cerrar) accion('cerrar', { sesion: t.dataset.cerrar }, t, true);
+  else if (t.dataset.m) abrirMesa(t.dataset.m);
+});
+var ERR = { ya_tomado: function (d) { return d.por_mi ? 'Ya lo tenías tomado.' : 'Ya lo tomó ' + (d.por || 'otra persona del equipo') + '.'; }, no_vigente: function () { return 'Este llamado ya no está vigente.'; }, no_responsable: function () { return 'Solo quien lo tomó o supervisión puede marcarlo listo.'; }, sin_tomar: function () { return 'Primero hay que tomarlo.'; } };
+function accion(a, datos, boton, cerrarSheet) {
+  boton.disabled = true;
+  api(a, datos).then(function (d) {
+    boton.disabled = false;
+    if (!d.ok) { aviso(d.codigo && ERR[d.codigo] ? ERR[d.codigo](d) : 'No se pudo completar. Intenta de nuevo.'); }
+    if (cerrarSheet) $('sheet').classList.add('oculto');
+    cargarPanel();
+  }).catch(function () { boton.disabled = false; aviso('Sin conexión. Intenta de nuevo.'); });
+}
+function aviso(t) { var a = $('alerta'); a.style.background = '#10382c'; a.textContent = t; a.classList.remove('oculto'); setTimeout(function () { a.classList.add('oculto'); }, 3500); }
+function abrirMesa(id) {
+  var m = panel.mesas.filter(function (x) { return x.mesa_id === id; })[0]; if (!m) return;
+  var h = '<h2 style="margin-top:0">Mesa ' + esc(m.codigo) + ' · ' + esc(m.sector) + '</h2><p>' + (m.ocupada ? 'Ocupada desde hace ' + mmss(seg(m.llegada_en)) + ' min' + (m.personas ? ' · ' + m.personas + ' personas' : '') : 'Libre') + '</p>';
+  h += m.llamados.map(function (l) { return tarjeta({ m: m, l: l }); }).join('');
+  if (m.ocupada) h += '<button class="btn" data-cerrar="' + m.sesion_id + '">Liberar mesa</button>';
+  h += '<button class="btn sec" id="cerrarSheet">Cerrar</button>';
+  $('sheetIn').innerHTML = h; $('sheet').classList.remove('oculto');
+  $('cerrarSheet').onclick = function () { $('sheet').classList.add('oculto'); };
+}
+$('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet').classList.add('oculto'); });
+
+/* ───────── alertas visuales y sonoras ───────── */
+function audio() {
+  if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function bip() {
+  var c = audio(); if (!c) return;
+  [0, 0.22, 0.44].forEach(function (d, i) {
+    var o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = i === 2 ? 1175 : 880;
+    g.gain.setValueAtTime(0.0001, c.currentTime + d); g.gain.exponentialRampToValueAtTime(0.5, c.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d + 0.18);
+    o.connect(g); g.connect(c.destination); o.start(c.currentTime + d); o.stop(c.currentTime + d + 0.2);
+  });
+  if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 450]);
+}
+function revisarAlertas() {
+  var rel = llamadosPlanos().filter(relevante), nuevos = rel.filter(function (x) { return !vistos[x.l.id]; });
+  rel.forEach(function (x) { vistos[x.l.id] = 1; });
+  var a = $('alerta');
+  if (rel.length) {
+    var x = rel[0]; a.style.background = '#a8321c';
+    a.textContent = '🔔 Mesa ' + x.m.codigo + (x.l.motivo === 'cuenta' ? ' solicita su cuenta' : ' solicita atención') + (rel.length > 1 ? ' (+' + (rel.length - 1) + ')' : '');
+    a.classList.remove('oculto');
+    if (sonido && (nuevos.length || Date.now() - ultimoBip > 8000)) { bip(); ultimoBip = Date.now(); }
+  } else if (a.textContent.indexOf('🔔') === 0) a.classList.add('oculto');
+}
+function pintarSonido() { var b = $('btnSonido'); b.textContent = sonido ? '🔔 Sonido' : '🔇 Sonido'; b.classList.toggle('on', sonido); }
+$('btnSonido').onclick = function () {
+  sonido = !sonido; localStorage.setItem('cdm_sonido', sonido ? '1' : '0'); pintarSonido();
+  if (sonido) { bip(); sincronizarPush(true); }
+};
+document.addEventListener('click', function () { if (sonido) audio(); }, { once: true });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarPanel(); });
+
+/* ───────── notificaciones push ───────── */
+function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+var esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function sincronizarPush(pedir) {
+  var box = $('avisosBox');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    box.classList.remove('oculto'); box.innerHTML = esIOS && !instalada ? '<b>Para recibir avisos en tu iPhone:</b> toca Compartir ⬆ → «Agregar a pantalla de inicio», abre la app desde el ícono y activa el sonido.' : 'Este navegador no permite avisos push. La app igual suena y alerta mientras esté abierta.'; return Promise.resolve();
+  }
+  if (Notification.permission === 'denied') { box.classList.remove('oculto'); box.textContent = 'Los avisos están bloqueados en este teléfono. Actívalos en Ajustes del navegador o de la app.'; return Promise.resolve(); }
+  if (Notification.permission !== 'granted' && !pedir) { box.classList.remove('oculto'); box.innerHTML = 'Toca <b>Sonido</b> para activar los avisos en este teléfono.'; return Promise.resolve(); }
+  return (Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission()).then(function (p) {
+    if (p !== 'granted') return;
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapid) }); });
+    }).then(function (s) { return api('push_alta', { suscripcion: s.toJSON() }); }).then(function (d) {
+      if (d && d.ok) box.classList.add('oculto');
+    });
+  }).catch(function () { box.classList.remove('oculto'); box.textContent = 'No se pudieron activar los avisos en este teléfono. La app igual suena mientras esté abierta.'; });
+}
+
+/* ───────── menú / equipo ───────── */
+$('btnMenu').onclick = function () {
+  var h = '<h2 style="margin-top:0">Menú</h2><button class="btn" id="mPrueba">Probar aviso en este teléfono</button>';
+  if (yo.nivel === 'admin') h += '<button class="btn" id="mEquipo">Equipo y accesos</button>';
+  h += '<button class="btn sec" id="mSalir">Cerrar sesión</button><button class="btn sec" id="cerrarSheet">Cerrar</button><div id="menuMsg"></div>';
+  $('sheetIn').innerHTML = h; $('sheet').classList.remove('oculto');
+  $('cerrarSheet').onclick = function () { $('sheet').classList.add('oculto'); };
+  $('mPrueba').onclick = function () {
+    if (sonido) bip();
+    sincronizarPush(true).then(function () { return api('push_prueba'); }).then(function (d) { msg($('menuMsg'), d.ok ? 'ok' : 'err', d.ok ? 'Aviso enviado. Debería llegar en unos segundos.' : 'No hay avisos activados en este teléfono todavía. Toca «Sonido» y acepta los permisos.'); });
+  };
+  $('mSalir').onclick = function () { guardar(null); location.reload(); };
+  if ($('mEquipo')) $('mEquipo').onclick = vistaEquipo;
+};
+function vistaEquipo() {
+  api('equipo').then(function (d) {
+    if (!d.ok) return;
+    var h = '<h2 style="margin-top:0">Equipo y accesos</h2><div class="msg info">Para habilitar a alguien, escribe su correo y guarda. Esa persona entra desde la app con un código que le llega al correo. No se usan contraseñas.</div><div style="height:10px"></div>';
+    h += d.equipo.map(function (e) {
+      return '<div class="fila" data-id="' + e.id + '"><div class="r"><b style="flex:1">' + esc(e.nombre) + '</b>' + (e.ingreso ? '<span class="tag v">ya ingresó</span>' : e.email ? '<span class="tag a">esperando ingreso</span>' : '<span class="tag">sin correo</span>') + '<span class="tag">' + e.dispositivos + ' 📱</span></div>' +
+        '<label>Correo</label><input type="email" class="f-email" value="' + esc(e.email || '') + '" placeholder="correo@ejemplo.cl" autocapitalize="off">' +
+        '<label>Rol</label><select class="f-nivel"><option value="garzona"' + (e.nivel === 'garzona' ? ' selected' : '') + '>Atención de mesas</option><option value="supervision"' + (e.nivel === 'supervision' ? ' selected' : '') + '>Supervisión</option><option value="admin"' + (e.nivel === 'admin' ? ' selected' : '') + '>Administración</option></select>' +
+        '<label><input type="checkbox" class="f-caja"' + (e.prioridad_caja ? ' checked' : '') + '> Prioridad de caja (recibe primero las cuentas)</label>' +
+        '<label><input type="checkbox" class="f-activo"' + (e.activo ? ' checked' : '') + '> Activo</label>' +
+        '<button class="btn f-guardar">Guardar</button></div>';
+    }).join('');
+    h += '<div class="fila" data-id=""><b>Agregar persona</b><label>Nombre</label><input type="text" class="f-nombre"><label>Correo</label><input type="email" class="f-email" autocapitalize="off"><label>Rol</label><select class="f-nivel"><option value="garzona">Atención de mesas</option><option value="supervision">Supervisión</option><option value="admin">Administración</option></select><label><input type="checkbox" class="f-caja"> Prioridad de caja</label><input type="hidden" class="f-activo" value="1"><button class="btn f-guardar">Agregar</button></div>';
+    h += '<button class="btn sec" id="cerrarSheet">Cerrar</button><div id="eqMsg"></div>';
+    $('sheetIn').innerHTML = h;
+    $('cerrarSheet').onclick = function () { $('sheet').classList.add('oculto'); };
+    var nombres = {}; d.equipo.forEach(function (e) { nombres[e.id] = e.nombre; });
+    Array.prototype.forEach.call(document.querySelectorAll('.f-guardar'), function (b) {
+      b.onclick = function () {
+        var f = b.closest('.fila'), id = f.dataset.id, q = function (c) { return f.querySelector(c); };
+        var datos = { id: id || undefined, nombre: id ? nombres[id] : q('.f-nombre').value, email: q('.f-email').value, nivel: q('.f-nivel').value, prioridad_caja: q('.f-caja').checked, activo: q('.f-activo').type === 'hidden' ? true : q('.f-activo').checked };
+        b.disabled = true;
+        api('equipo_guardar', datos).then(function (r) { b.disabled = false; if (r.ok) vistaEquipo(); else msg($('eqMsg'), 'err', r.codigo === 'correo_repetido' ? 'Ese correo ya está asignado a otra persona.' : 'Revisa los datos (nombre y correo válido).'); });
+      };
+    });
+  });
+}
+
+/* ───────── arranque ───────── */
+ses = cargar();
+if (ses) iniciar(); else mostrarLogin();
+})();
+</script>
+</body>
+</html>

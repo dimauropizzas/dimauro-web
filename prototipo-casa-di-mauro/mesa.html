@@ -1,1 +1,118 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tu mesa · Casa Di Mauro</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f0e1;color:#10382c;font:16px system-ui,sans-serif}main{max-width:420px;margin:auto;padding:24px 22px;text-align:center}img{width:96px;height:96px;object-fit:contain;border-radius:50%}h1{font:700 29px Georgia,serif;margin:20px 0}#mesa{background:#e8ddc4;border-radius:12px;padding:12px;font-weight:700}.actions{display:grid;gap:12px;margin:24px 0}.action{display:flex;align-items:center;gap:15px;border:1px solid #b98f2f;background:#10382c;color:white;text-decoration:none;border-radius:14px;padding:18px;text-align:left;font:600 16px system-ui;width:100%;cursor:pointer}.action span:first-child{font-size:26px;color:#e4b94d}.action small{display:block;font-weight:400;color:#e8ddc4;margin-top:3px}#status{font-size:14px;color:#634d25}footer{border-top:1px solid #c5af77;padding:20px;font-family:Georgia}button:disabled{opacity:.7;cursor:default}</style></head><body><main><img src="/img/logo.webp" alt="Casa Di Mauro"><h1>Bienvenidos a nuestra casa</h1><p id="mesa"></p><p>¿En qué podemos ayudarte?</p><div class="actions"><a class="action" href="https://menu.fu.do/casadimauro/qr-menu"><span>☰</span><span>Revisa nuestra carta<small>Descubre nuestros sabores</small></span></a><button class="action" id="atencion" disabled><span>♧</span><span>Llama a nuestro equipo<small>Estamos para atenderte</small></span></button><button class="action" id="cuenta" disabled><span>▤</span><span>Solicita tu cuenta<small>Cuando estés listo</small></span></button></div><p id="status" role="status">Por ahora, solicita atención y la cuenta directamente a nuestro equipo.</p><footer>Gracias por visitarnos</footer></main><script>const n=new URLSearchParams(location.search).get('mesa');document.getElementById('mesa').textContent=/^(0[1-9]|1[0-3])$/.test(n||'')?'Estás en la mesa '+n:'Consulta el número de tu mesa con nuestro equipo';</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10382c">
+<title>Tu mesa · Casa Di Mauro</title>
+<link rel="icon" href="/img/logo.webp">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f0e1;color:#10382c;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:440px;margin:auto;padding:28px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+.logo{width:104px;height:104px;object-fit:contain;border-radius:50%;background:#fff;border:2px solid #b98f2f;padding:4px}
+h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 14px}
+#mesa{display:inline-block;background:#e8ddc4;border:1px solid #c5af77;border-radius:999px;padding:9px 20px;font-weight:700;margin:0 0 6px}
+.q{margin:14px 0 4px;color:#4a5a50}
+.actions{display:grid;gap:13px;margin:20px 0 12px}
+.action{display:flex;align-items:center;gap:16px;border:1px solid #b98f2f;background:#10382c;color:#fff;text-decoration:none;border-radius:16px;padding:18px 18px;text-align:left;font:600 18px/1.2 system-ui,sans-serif;width:100%;min-height:78px;cursor:pointer;box-shadow:0 2px 0 #b98f2f}
+.action:active{transform:translateY(1px);box-shadow:none}
+.action .ic{font-size:28px;color:#e4b94d;width:34px;text-align:center;flex:none}
+.action small{display:block;font-weight:400;font-size:14px;color:#e8ddc4;margin-top:3px}
+.action[disabled]{opacity:.62;cursor:default}
+.action.ok{background:#1d5a43}
+#status{min-height:48px;margin:6px 0 0;padding:12px 14px;border-radius:12px;font-size:15px;display:none}
+#status.show{display:block}
+#status.ok{background:#e2eed8;color:#1d4a2c;border:1px solid #a9c79a}
+#status.err{background:#f6e0d9;color:#7a2a17;border:1px solid #dba99a}
+#status.info{background:#e8ddc4;color:#4d3d17;border:1px solid #c5af77}
+footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic 18px Georgia,serif;color:#634d25}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/img/logo.webp" alt="Casa Di Mauro">
+  <h1>Bienvenidos a nuestra casa</h1>
+  <p id="mesa"></p>
+  <p class="q">¿En qué podemos ayudarte?</p>
+
+  <div class="actions">
+    <a class="action" id="carta" href="https://menu.fu.do/casadimauro/qr-menu" rel="noopener">
+      <span class="ic" aria-hidden="true">☰</span><span>Revisa nuestra carta<small>Descubre nuestros sabores.</small></span>
+    </a>
+    <button class="action" id="atencion" type="button" disabled>
+      <span class="ic" aria-hidden="true">♧</span><span>Llama a nuestro equipo<small>Estamos para atenderte.</small></span>
+    </button>
+    <button class="action" id="cuenta" type="button" disabled>
+      <span class="ic" aria-hidden="true">▤</span><span>Solicita tu cuenta<small>Cuando estés listo.</small></span>
+    </button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <footer>Gracias por visitarnos.</footer>
+</main>
+
+<script>
+(function () {
+  var API = 'https://fnxflyrtedpigkcyhrbz.supabase.co/functions/v1/cdm-mesas';
+  var n = new URLSearchParams(location.search).get('mesa') || '';
+  var valida = /^(0[1-9]|1[0-3])$/.test(n);
+  var $ = function (id) { return document.getElementById(id); };
+  var st = $('status'), bA = $('atencion'), bC = $('cuenta');
+  var etiqueta = { atencion: bA, cuenta: bC };
+  var estado = { atencion: null, cuenta: null }; // null | 'pendiente' | 'tomado'
+  var ocupado = false, timer = null;
+
+  $('mesa').textContent = valida ? 'Estás en la mesa ' + n + '.' : 'No pudimos identificar tu mesa.';
+
+  function msg(tipo, texto) { st.className = 'show ' + tipo; st.textContent = texto; }
+  function pintar() {
+    ['atencion', 'cuenta'].forEach(function (k) {
+      var b = etiqueta[k], s = estado[k];
+      b.classList.toggle('ok', !!s);
+      b.disabled = !valida || ocupado || !!s;
+    });
+    var tomadoA = estado.atencion === 'tomado', tomadoC = estado.cuenta === 'tomado';
+    if (estado.cuenta === 'pendiente') msg('ok', 'Recibimos tu solicitud de cuenta. Ya avisamos a nuestro equipo.');
+    else if (tomadoC) msg('ok', 'Alguien de nuestro equipo ya está preparando tu cuenta.');
+    else if (estado.atencion === 'pendiente') msg('ok', 'Recibimos tu llamado. Ya avisamos a nuestro equipo.');
+    else if (tomadoA) msg('ok', 'Alguien de nuestro equipo ya va a tu mesa.');
+  }
+  function aplicar(llamados) {
+    estado.atencion = null; estado.cuenta = null;
+    (llamados || []).forEach(function (l) { if (l.motivo in estado) estado[l.motivo] = l.estado; });
+    pintar();
+    var activo = estado.atencion || estado.cuenta;
+    if (activo && !timer) timer = setInterval(consultar, 6000);
+    if (!activo && timer) { clearInterval(timer); timer = null; }
+  }
+  function consultar() {
+    if (!valida || document.hidden) return;
+    fetch(API + '?mesa=' + n, { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) aplicar(d.llamados); }).catch(function () {});
+  }
+  function enviar(accion) {
+    if (!valida || ocupado) return;
+    ocupado = true; pintar(); msg('info', 'Enviando tu solicitud…');
+    var abort = new AbortController(); var to = setTimeout(function () { abort.abort(); }, 15000);
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: accion, mesa: n }), signal: abort.signal })
+      .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (x) {
+        clearTimeout(to); ocupado = false;
+        if (x.d && x.d.ok) { estado[accion] = estado[accion] || 'pendiente'; pintar(); consultar(); }
+        else if (x.s === 429) { pintar(); msg('err', 'Recibimos muchas solicitudes seguidas. Espera un momento o avisa a alguien de nuestro equipo.'); }
+        else { pintar(); msg('err', 'No pudimos registrar tu solicitud. Intenta de nuevo o avisa directamente a alguien de nuestro equipo.'); }
+      })
+      .catch(function () { clearTimeout(to); ocupado = false; pintar(); msg('err', 'No pudimos registrar tu solicitud. Revisa tu conexión o avisa directamente a alguien de nuestro equipo.'); });
+  }
+  bA.addEventListener('click', function () { enviar('atencion'); });
+  bC.addEventListener('click', function () { enviar('cuenta'); });
+  document.addEventListener('visibilitychange', consultar);
+  if (!valida) msg('info', 'Puedes revisar nuestra carta. Para llamar al equipo o pedir la cuenta, consulta tu mesa con nuestro personal.');
+  pintar();
+  if (valida) consultar();
+})();
+</script>
+</body>
+</html>
