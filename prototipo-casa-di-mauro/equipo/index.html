@@ -61,6 +61,11 @@ h2{font:700 18px Georgia,serif;margin:16px 0 8px}
 .tomar{background:var(--verde);color:#fff;border:1px solid var(--oro);border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px}
 .listo{background:var(--verde2);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
 @keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(168,50,28,.45)}50%{box-shadow:0 0 0 8px rgba(168,50,28,0)}}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.filtros button{background:#fff;border:1px solid #c5af77;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--verde)}
+.filtros button.on{background:var(--verde);color:#fff;border-color:var(--oro)}
+.filtros button i{font-style:normal;background:var(--rojo);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:5px}
+h3.sec{font:700 15px Georgia,serif;margin:12px 0 6px;color:#634d25;text-transform:uppercase;letter-spacing:.06em}
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px}
 .mesa{background:#fff;border:1px solid #c5af77;border-radius:14px;padding:10px 6px;text-align:center;min-height:86px}
 .mesa b{display:block;font:700 26px Georgia,serif}
@@ -114,10 +119,11 @@ h2{font:700 18px Georgia,serif;margin:16px 0 8px}
     <div class="resumen" id="resumen"></div>
     <h2 id="tCaja" class="oculto">Cuentas · prioridad de caja</h2>
     <div id="cuentas"></div>
+    <div class="filtros" id="filtros"></div>
     <h2>Llamados pendientes</h2>
     <div id="llamados"></div>
-    <h2>Las 13 mesas</h2>
-    <div class="mesas" id="mesas"></div>
+    <h2>Mesas por sector</h2>
+    <div id="mesas"></div>
   </div>
 </div>
 
@@ -134,7 +140,7 @@ var LS = 'cdm_equipo_sesion';
 var $ = function (id) { return document.getElementById(id); };
 var ses = null, yo = null, cfg = { plazo_cuenta_s: 60, reaviso_atencion_s: 90 }, vapid = null;
 var panel = null, offset = 0, sonido = localStorage.getItem('cdm_sonido') === '1', vistos = {}, ultimoBip = 0;
-var ctx = null, timerPanel = null;
+var ctx = null, timerPanel = null, filtro = localStorage.getItem('cdm_sector') || 'todas';
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function msg(el, tipo, t) { el.innerHTML = t ? '<div class="msg ' + tipo + '">' + esc(t) + '</div>' : ''; }
@@ -244,16 +250,28 @@ function pintar() {
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Mesas · Casa Di Mauro';
   if (navigator.setAppBadge) { if (pend.length) navigator.setAppBadge(pend.length).catch(function () {}); else navigator.clearAppBadge().catch(function () {}); }
 
+  var sectores = []; panel.mesas.forEach(function (m) { if (sectores.indexOf(m.sector) < 0) sectores.push(m.sector); });
+  if (filtro !== 'todas' && sectores.indexOf(filtro) < 0) filtro = 'todas';
+  $('filtros').innerHTML = ['todas'].concat(sectores).map(function (n) {
+    var c = pend.filter(function (x) { return n === 'todas' || x.m.sector === n; }).length;
+    return '<button data-f="' + esc(n) + '" class="' + (n === filtro ? 'on' : '') + '">' + (n === 'todas' ? 'Todas' : esc(n)) + (c ? '<i>' + c + '</i>' : '') + '</button>';
+  }).join('');
+  todos = todos.filter(function (x) { return filtro === 'todas' || x.m.sector === filtro; });
   var cuentas = todos.filter(function (x) { return x.l.motivo === 'cuenta'; }), otros = todos.filter(function (x) { return x.l.motivo !== 'cuenta'; });
   $('tCaja').classList.toggle('oculto', !(yo.prioridad_caja || yo.nivel !== 'garzona') || !cuentas.length);
   $('cuentas').innerHTML = (yo.prioridad_caja || yo.nivel !== 'garzona') ? cuentas.map(tarjeta).join('') : '';
   var lista = (yo.prioridad_caja || yo.nivel !== 'garzona') ? otros : todos;
   $('llamados').innerHTML = lista.length ? lista.map(tarjeta).join('') : '<div class="sinllamados">Sin llamados pendientes. 🌿</div>';
-  $('mesas').innerHTML = panel.mesas.map(function (m) {
+  var grupos = {}, orden = [];
+  panel.mesas.forEach(function (m) { if (filtro !== 'todas' && m.sector !== filtro) return; if (!grupos[m.sector]) { grupos[m.sector] = []; orden.push(m.sector); } grupos[m.sector].push(m); });
+  function celda(m) {
     var c = m.llamados.filter(function (l) { return l.motivo === 'cuenta'; })[0], a = m.llamados.filter(function (l) { return l.motivo !== 'cuenta'; })[0];
     var clase = 'mesa' + (m.ocupada ? ' ocupada' : '') + (a && a.estado === 'pendiente' ? ' llama' : '') + (c ? ' cuenta' : '');
     var sub = !m.ocupada ? 'Libre' : (a ? (a.estado === 'pendiente' ? 'Llama' : 'Atiende ' + esc(a.tomado_por_nombre)) : (m.atendida ? 'Atendida' : 'Llegó'));
     return '<button class="' + clase + '" data-m="' + m.mesa_id + '"><b>' + esc(m.codigo) + '</b><small>' + sub + '</small>' + (c ? '<span class="badge c">cuenta</span>' : '') + (a && a.estado === 'pendiente' ? '<span class="badge">' + mmss(seg(a.creado_en)) + '</span>' : '') + '</button>';
+  }
+  $('mesas').innerHTML = orden.map(function (n) {
+    return '<h3 class="sec">' + esc(n) + ' · ' + grupos[n].length + ' mesas</h3><div class="mesas">' + grupos[n].map(celda).join('') + '</div>';
   }).join('');
 }
 function tarjeta(x) {
@@ -261,7 +279,7 @@ function tarjeta(x) {
   var urg = pend && seg(l.creado_en) > 120;
   var quien = pend ? 'Esperando que alguien lo tome' : (l.mio ? 'Lo atiendes tú' : 'Lo atiende ' + esc(l.tomado_por_nombre));
   var btn = pend ? '<button class="tomar" data-tomar="' + l.id + '">Tomar</button>' : (l.mio || yo.nivel !== 'garzona' ? '<button class="listo" data-resolver="' + l.id + '">Listo</button>' : '');
-  return '<div class="llamado ' + (cuenta ? 'cuenta ' : '') + (pend ? (urg ? 'urg' : '') : 'tomado') + '"><div class="num">' + esc(m.codigo) + '</div><div class="info"><b>Mesa ' + esc(m.codigo) + (cuenta ? ' solicita su cuenta' : ' solicita atención') + '</b><span>' + quien + ' · espera <span class="espera" data-t="' + (l.tomado_en || '') + '" data-c="' + l.creado_en + '">' + mmss(l.tomado_en ? Math.max(0, Math.floor((Date.parse(l.tomado_en) - Date.parse(l.creado_en)) / 1000)) : seg(l.creado_en)) + '</span></span></div><div class="acc">' + btn + '</div></div>';
+  return '<div class="llamado ' + (cuenta ? 'cuenta ' : '') + (pend ? (urg ? 'urg' : '') : 'tomado') + '"><div class="num">' + esc(m.codigo) + '</div><div class="info"><b>Mesa ' + esc(m.codigo) + ' · ' + esc(m.sector) + (cuenta ? ' · solicita su cuenta' : ' · solicita atención') + '</b><span>' + quien + ' · espera <span class="espera" data-t="' + (l.tomado_en || '') + '" data-c="' + l.creado_en + '">' + mmss(l.tomado_en ? Math.max(0, Math.floor((Date.parse(l.tomado_en) - Date.parse(l.creado_en)) / 1000)) : seg(l.creado_en)) + '</span></span></div><div class="acc">' + btn + '</div></div>';
 }
 setInterval(function () { // cronómetros en vivo sin esperar al servidor
   var els = document.querySelectorAll('.espera[data-c]');
@@ -269,8 +287,9 @@ setInterval(function () { // cronómetros en vivo sin esperar al servidor
 }, 1000);
 
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-tomar],[data-resolver],[data-m],[data-cerrar]'); if (!t) return;
-  if (t.dataset.tomar) accion('tomar', { llamado: t.dataset.tomar }, t);
+  var t = e.target.closest('[data-tomar],[data-resolver],[data-m],[data-cerrar],[data-f]'); if (!t) return;
+  if (t.dataset.f) { filtro = t.dataset.f; localStorage.setItem('cdm_sector', filtro); if (panel) pintar(); }
+  else if (t.dataset.tomar) accion('tomar', { llamado: t.dataset.tomar }, t);
   else if (t.dataset.resolver) accion('resolver', { llamado: t.dataset.resolver }, t);
   else if (t.dataset.cerrar) accion('cerrar', { sesion: t.dataset.cerrar }, t, true);
   else if (t.dataset.m) abrirMesa(t.dataset.m);
@@ -318,7 +337,7 @@ function revisarAlertas() {
   var a = $('alerta');
   if (rel.length) {
     var x = rel[0]; a.style.background = '#a8321c';
-    a.textContent = '🔔 Mesa ' + x.m.codigo + (x.l.motivo === 'cuenta' ? ' solicita su cuenta' : ' solicita atención') + (rel.length > 1 ? ' (+' + (rel.length - 1) + ')' : '');
+    a.textContent = '🔔 Mesa ' + x.m.codigo + ' · ' + x.m.sector + (x.l.motivo === 'cuenta' ? ' · Solicita su cuenta' : ' · Solicita atención') + (rel.length > 1 ? ' (+' + (rel.length - 1) + ')' : '');
     a.classList.remove('oculto');
     if (sonido && (nuevos.length || Date.now() - ultimoBip > 8000)) { bip(); ultimoBip = Date.now(); }
   } else if (a.textContent.indexOf('🔔') === 0) a.classList.add('oculto');

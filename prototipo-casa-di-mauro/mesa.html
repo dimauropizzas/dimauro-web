@@ -56,15 +56,21 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
 <script>
 (function () {
   var API = 'https://fnxflyrtedpigkcyhrbz.supabase.co/functions/v1/cdm-mesas';
-  var n = new URLSearchParams(location.search).get('mesa') || '';
-  var valida = /^(0[1-9]|1[0-3])$/.test(n);
+  var qs = new URLSearchParams(location.search);
+  var n = qs.get('mesa') || '', k = qs.get('k') || '';
+  var formato = /^(0[1-9]|1[0-3])$/.test(n) && /^[0-9a-f]{20}$/.test(k);
+  var valida = false; // solo true cuando el servidor confirma la mesa y su clave
+  var sector = '';
   var $ = function (id) { return document.getElementById(id); };
   var st = $('status'), bA = $('atencion'), bC = $('cuenta');
   var etiqueta = { atencion: bA, cuenta: bC };
   var estado = { atencion: null, cuenta: null }; // null | 'pendiente' | 'tomado'
   var ocupado = false, timer = null;
 
-  $('mesa').textContent = valida ? 'Estás en la mesa ' + n + '.' : 'No pudimos identificar tu mesa.';
+  function titulo() {
+    $('mesa').textContent = valida ? 'Estás en la mesa ' + n + (sector ? ' · ' + sector : '') + '.' : (formato ? 'Verificando tu mesa…' : 'No pudimos identificar tu mesa.');
+  }
+  titulo();
 
   function msg(tipo, texto) { st.className = 'show ' + tipo; st.textContent = texto; }
   function pintar() {
@@ -89,14 +95,18 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
   }
   function consultar() {
     if (!valida || document.hidden) return;
-    fetch(API + '?mesa=' + n, { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.ok) aplicar(d.llamados); }).catch(function () {});
+    if (!formato) return;
+    fetch(API + '?mesa=' + n + '&k=' + k, { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (x) {
+        if (x.d && x.d.ok) { valida = true; sector = x.d.sector || ''; titulo(); aplicar(x.d.llamados); }
+        else if (!valida) { formato = false; titulo(); msg('info', 'Escanea nuevamente el código QR de tu mesa. Mientras tanto puedes revisar nuestra carta.'); }
+      }).catch(function () { if (!valida) msg('info', 'No pudimos verificar tu mesa. Revisa tu conexión o avisa a nuestro equipo.'); });
   }
   function enviar(accion) {
     if (!valida || ocupado) return;
     ocupado = true; pintar(); msg('info', 'Enviando tu solicitud…');
     var abort = new AbortController(); var to = setTimeout(function () { abort.abort(); }, 15000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: accion, mesa: n }), signal: abort.signal })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: accion, mesa: n, k: k }), signal: abort.signal })
       .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (x) {
         clearTimeout(to); ocupado = false;
@@ -109,9 +119,9 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
   bA.addEventListener('click', function () { enviar('atencion'); });
   bC.addEventListener('click', function () { enviar('cuenta'); });
   document.addEventListener('visibilitychange', consultar);
-  if (!valida) msg('info', 'Puedes revisar nuestra carta. Para llamar al equipo o pedir la cuenta, consulta tu mesa con nuestro personal.');
+  if (!formato) msg('info', 'Escanea el código QR de tu mesa para llamar al equipo o pedir la cuenta. Puedes revisar nuestra carta.');
   pintar();
-  if (valida) consultar();
+  consultar();
 })();
 </script>
 </body>

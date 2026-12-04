@@ -8,6 +8,7 @@ import webpush from 'npm:web-push@3.6.7';
 
 const TENANT = 45;
 const MESA_RE = /^(0[1-9]|1[0-3])$/;
+const CLAVE_RE = /^[0-9a-f]{20}$/;
 const ORIGENES = new Set(['https://dimauro.cl', 'https://www.dimauro.cl', 'https://web-production-08dc8838.up.railway.app']);
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -56,10 +57,20 @@ async function limite(clave: string, max: number, ventanaS: number) {
   return { permitido: !!data.permitido, error: false as const, reintentar: data.reintentar_en_s as number };
 }
 
-async function tokenDeMesa(codigo: string): Promise<string | null> {
-  if (!MESA_RE.test(codigo)) return null;
-  const { data } = await sb.from('sala_mesas').select('qr_token').eq('tenant_id', TENANT).eq('codigo', codigo).eq('activo', true).maybeSingle();
-  return data?.qr_token ?? null;
+// Una mesa solo se reconoce con su número Y su clave individual (la que va en el QR). La clave nunca se devuelve al navegador.
+async function resolverMesa(codigo: string, clave: string): Promise<{ token: string; sector: string } | null> {
+  if (!MESA_RE.test(codigo) || !CLAVE_RE.test(clave)) return null;
+  const { data: c } = await sb.from('cdm_mesa_clave').select('mesa_id').eq('tenant_id', TENANT).eq('clave', clave).maybeSingle();
+  if (!c) return null;
+  const { data: m } = await sb.from('sala_mesas').select('codigo,qr_token,sector_id').eq('id', c.mesa_id).eq('tenant_id', TENANT).eq('activo', true).maybeSingle();
+  if (!m || m.codigo !== codigo) return null;
+  const { data: sec } = await sb.from('sala_sectores').select('nombre').eq('id', m.sector_id).eq('tenant_id', TENANT).maybeSingle();
+  return { token: m.qr_token, sector: sec?.nombre ?? '' };
+}
+// Intentos con clave inválida: tope por IP para frenar adivinación.
+async function claveInvalida(req: Request, ip: string) {
+  const r = await limite('cdm:mal:' + await hash(ip), 20, 600);
+  return r.permitido ? json(req, 404, { ok: false, codigo: 'mesa_no_valida' }) : json(req, 429, { ok: false, codigo: 'demasiadas' });
 }
 
 // ───────────────────────────── Push ─────────────────────────────
@@ -109,19 +120,20 @@ async function cliente(req: Request, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (!topeMemoria(ip, 240)) return json(req, 429, { ok: false, codigo: 'demasiadas' });
     const mesa = url.searchParams.get('mesa') ?? '';
-    const token = await tokenDeMesa(mesa);
-    if (!token) return json(req, 404, { ok: false, codigo: 'mesa_no_valida' });
-    const { data, error } = await sb.rpc('sala_cliente_resolver', { p_token: token });
+    const r = await resolverMesa(mesa, url.searchParams.get('k') ?? '');
+    if (!r) return await claveInvalida(req, ip);
+    const { data, error } = await sb.rpc('sala_cliente_resolver', { p_token: r.token });
     if (error || !data?.ok) return json(req, 502, { ok: false, codigo: 'no_disponible' });
-    return json(req, 200, { ok: true, mesa, llamados: data.llamados ?? [] });
+    return json(req, 200, { ok: true, mesa, sector: r.sector, llamados: data.llamados ?? [] });
   }
 
-  let body: { accion?: string; mesa?: string } = {};
+  let body: { accion?: string; mesa?: string; k?: string } = {};
   try { body = await req.json(); } catch { return json(req, 400, { ok: false, codigo: 'solicitud' }); }
   const accion = body.accion; const mesa = String(body.mesa ?? '');
   if (accion !== 'atencion' && accion !== 'cuenta') return json(req, 400, { ok: false, codigo: 'accion' });
-  const token = await tokenDeMesa(mesa);
-  if (!token) return json(req, 404, { ok: false, codigo: 'mesa_no_valida' });
+  const r = await resolverMesa(mesa, String(body.k ?? ''));
+  if (!r) return await claveInvalida(req, ip);
+  const token = r.token;
 
   const porIp = await limite('cdm:ip:' + await hash(ip), 40, 600);
   const porMesa = await limite('cdm:mesa:' + mesa, 30, 600);
@@ -132,14 +144,14 @@ async function cliente(req: Request, url: URL): Promise<Response> {
   if (error || !data?.ok) { console.error('[cdm-mesas] llamar falló', error?.message, data?.codigo); return json(req, 502, { ok: false, codigo: 'no_registrado' }); }
 
   if (data.nuevo) {
-    const nombre = `Mesa ${mesa}`;
+    const nombre = `Mesa ${mesa} · ${r.sector}`;
     if (accion === 'atencion') {
-      bg(enviarPush('todos', { titulo: `${nombre} solicita atención`, cuerpo: 'Toca para tomar el llamado', tag: 'llamado-' + data.llamado_id, urgente: true }));
+      bg(enviarPush('todos', { titulo: `${nombre} · Solicita atención`, cuerpo: 'Toca para tomar el llamado', tag: 'llamado-' + data.llamado_id, urgente: true }));
     } else {
       // Cuenta: primero Carola y Noelia (caja). Si ninguna tiene el aviso activado en un dispositivo, avisa a todo el equipo de inmediato.
       bg((async () => {
-        if (await hayDispositivos(true)) await enviarPush('caja', { titulo: `${nombre} solicita su cuenta`, cuerpo: 'Prioridad de caja', tag: 'llamado-' + data.llamado_id, urgente: true });
-        else await enviarPush('todos', { titulo: `${nombre} solicita su cuenta`, cuerpo: 'Toca para tomar el llamado', tag: 'llamado-' + data.llamado_id, urgente: true });
+        if (await hayDispositivos(true)) await enviarPush('caja', { titulo: `${nombre} · Solicita su cuenta`, cuerpo: 'Prioridad de caja', tag: 'llamado-' + data.llamado_id, urgente: true });
+        else await enviarPush('todos', { titulo: `${nombre} · Solicita su cuenta`, cuerpo: 'Toca para tomar el llamado', tag: 'llamado-' + data.llamado_id, urgente: true });
       })());
     }
   }
@@ -238,10 +250,11 @@ async function tick(req: Request): Promise<Response> {
   if (req.headers.get('x-cdm-tick') !== s.tick) return json(req, 401, { ok: false });
   await sb.rpc('cdm_limpiar_sesiones', { p_tenant: TENANT });
   const { data } = await sb.rpc('cdm_por_escalar', { p_tenant: TENANT });
-  const items = (data ?? []) as { llamado_id: string; motivo: string; mesa: string; segundos: number; fase: string }[];
+  const items = (data ?? []) as { llamado_id: string; motivo: string; mesa: string; sector: string; segundos: number; fase: string }[];
   for (const it of items) {
     const min = Math.max(1, Math.round(it.segundos / 60));
-    const txt = it.motivo === 'cuenta' ? `Mesa ${it.mesa} espera su cuenta (${it.segundos >= 90 ? min + ' min' : it.segundos + ' s'})` : `Mesa ${it.mesa} sigue esperando atención (${it.segundos >= 90 ? min + ' min' : it.segundos + ' s'})`;
+    const espera = it.segundos >= 90 ? min + ' min' : it.segundos + ' s';
+    const txt = `Mesa ${it.mesa} · ${it.sector} · ` + (it.motivo === 'cuenta' ? `Espera su cuenta (${espera})` : `Sigue esperando atención (${espera})`);
     await enviarPush('todos', { titulo: txt, cuerpo: 'Nadie lo ha tomado todavía. Toca para tomarlo', tag: 'llamado-' + it.llamado_id, urgente: true });
   }
   return json(req, 200, { ok: true, escalados: items.length });
