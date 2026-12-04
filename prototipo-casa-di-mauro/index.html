@@ -899,7 +899,7 @@ K('room.t.bed',`2 camas de plaza y media`,`2 twin beds`,`2 camas de solteiro`);
 K('room.r.bed',`1 cama de 2 plazas + 1 cama de plaza y media`,`1 double bed + 1 twin bed`,`1 cama de casal + 1 cama de solteiro`);
 K('room.upto',`Hasta {n} personas`,`Up to {n} guests`,`Até {n} pessoas`);
 K('room.bath',`Baño privado`,`Private bathroom`,`Banheiro privativo`);
-K('room.bf',`Desayuno incluido`,`Breakfast included`,`Café da manhã incluído`);
+K('room.bf',`Desayuno incluido`,`Breakfast included`,`Café da manhã incluído`); K('room.ci',`Check-in de 9:00 a 00:00`,`Check-in from 9:00 AM to midnight`,`Check-in das 9:00 às 00:00`);
 K('room.meals',`Opciones de alimentación desde {p}`,`Meal options from {p}`,`Opções de refeições a partir de {p}`);
 K('room.photo',`{n} · foto {i}`,`{n} · photo {i}`,`{n} · foto {i}`);
 K('car.prev',`Foto anterior`,`Previous photo`,`Foto anterior`);K('car.next',`Foto siguiente`,`Next photo`,`Próxima foto`);
@@ -1362,7 +1362,7 @@ function renderRooms(C,keep){
     var tot=estadia(r,tipos);
     var d=document.createElement('article');d.className='card room';
     var uniq=tipos.filter(function(x,i){return tipos.indexOf(x)===i}).length===1,pn1=tot/ns.length;
-    d.innerHTML='<div class="car"><div class="trk">'+r.imgs.map(function(u,i){return '<img src="'+u+'" alt="'+t('room.photo',{n:rn(r),i:i+1})+'" loading="lazy">'}).join('')+'</div><button class="cb2 pv" type="button" aria-label="'+t('car.prev')+'">‹</button><button class="cb2 nx" type="button" aria-label="'+t('car.next')+'">›</button><div class="dts">'+r.imgs.map(function(u,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div></div><div class="b"><h3>'+rn(r)+'</h3><div class="tags"><span>'+rbed(r)+'</span><span>'+t('room.upto',{n:r.cap})+'</span><span>'+t('room.bath')+'</span><span>'+t('room.bf')+'</span><button type="button" class="tgm">'+t('room.meals',{p:CLP(MP)})+'</button></div>'+
+    d.innerHTML='<div class="car"><div class="trk">'+r.imgs.map(function(u,i){return '<img src="'+u+'" alt="'+t('room.photo',{n:rn(r),i:i+1})+'" loading="lazy">'}).join('')+'</div><button class="cb2 pv" type="button" aria-label="'+t('car.prev')+'">‹</button><button class="cb2 nx" type="button" aria-label="'+t('car.next')+'">›</button><div class="dts">'+r.imgs.map(function(u,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div></div><div class="b"><h3>'+rn(r)+'</h3><div class="tags"><span>'+rbed(r)+'</span><span>'+t('room.upto',{n:r.cap})+'</span><span>'+t('room.bath')+'</span><span>'+t('room.bf')+'</span><span>'+t('room.ci')+'</span><button type="button" class="tgm">'+t('room.meals',{p:CLP(MP)})+'</button></div>'+
      (libre?(C.esc&&!C.adv?'<div class="price">'+CLP(tot)+' <small>'+t('room.pkg',{nn:nn(ns.length)})+'</small></div><div class="note">'+t('room.pkg.n')+'</div>':'<div class="price">'+CLP(pn1)+' <small>'+t(uniq?'room.pn':'room.pn.avg')+'</small></div>'+(ns.length>1?'<div class="note">'+t('room.stay',{nn:nn(ns.length),p:CLP(tot)})+'</div>':''))+'<div class="stp" data-r="'+r.id+'"><span>'+t('room.qty')+'</span><button type="button" class="mn" aria-label="'+t('stp.rm1')+'">−</button><b class="q">0</b><button type="button" class="mas" aria-label="'+t('stp.add1')+'">+</button></div>':'<div class="warn">'+(libLib?t('room.na'):t('room.held',{packs:rest.map(pkn).join(t('room.held.j'))}))+'</div>')+'</div>';
     box.appendChild(d);
   });
