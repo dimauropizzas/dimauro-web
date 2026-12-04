@@ -1,0 +1,8 @@
+-- 08 · Gestión interna (fase 3). Aplicada en producción como `cdm_gestion_08_alojamiento_notas_mensajes`.
+-- Tablas propias cdm_*; reservas, estadías y cierres se LEEN del negocio 50 (Casa Di Mauro Hostal). Nada se duplica.
+-- Contenido: cdm_hab_rutina (+ plantilla inicial editable), cdm_hab_hecho, cdm_mensaje, cdm_mensaje_lectura, cdm_nota, cdm_pendiente,
+-- cdm_huesped_solicitud, cdm_propuesta, bucket privado `cdm-notas`, función cdm_plan(desde, hasta) (solo service_role).
+-- El texto completo aplicado está en el historial de migraciones de Supabase (nombre arriba); aquí se resume la lógica de cdm_plan:
+--   situación por habitación y día = llega y sale → checkout_checkin · llega → solo_checkin · sale → solo_checkout ·
+--   reserva vigente que no llega ni sale → continua · cierre de noches vigente → bloqueada · otro caso → disponible.
+--   Solo reservas en estado confirmada/check_in; se excluyen unidades inactivas. Sin teléfonos ni montos.

@@ -54,3 +54,16 @@ Sistema interno **independiente** de Atiende y Rayen (sin IA, sin conversación)
 | 11 | Jardín | `https://dimauro.cl/mesa.html?mesa=11&k=48039ee3cf00ecd1aef0` |
 | 12 | Jardín | `https://dimauro.cl/mesa.html?mesa=12&k=ee63d752efaae8fd829f` |
 | 13 | Jardín | `https://dimauro.cl/mesa.html?mesa=13&k=b3ef8b797cad3bf78c30` |
+
+
+## Fase 3 · Gestión interna integrada (alojamiento, notas de voz, administración)
+
+**Una sola app** (`/equipo/`, un solo acceso por correo). La pantalla de mesas sigue primero; debajo, solo lo necesario: indicaciones vigentes, solicitudes de huéspedes, mesas por sector y habitaciones del día. Un botón 🎙 discreto («Dejar una nota») siempre disponible. Administración (Carola, Mauro) entra por ☰ → Administración.
+
+- **Fuente única de alojamiento**: se leen las reservas, cierres y estadías existentes del negocio 50 (Casa Di Mauro Hostal) mediante `cdm_plan()`; las reservas nuevas se cargan con la función oficial `reservar_estadia` (origen `backoffice`) y los bloqueos con `unidad_cerrar_noches`. No hay copias.
+- **Planificación diaria** por habitación: Solo check-in · Solo check-out · Check-out y check-in · Continúa estadía · Disponible · Bloqueada, cada una con su rutina (pasos marcables). Las rutinas iniciales son una **plantilla editable** (Administración → Rutinas); no se encontró un catálogo previo de rutinas de limpieza en los desarrollos anteriores.
+- **Huéspedes**: `huesped-contacto.js` agrega «Contacta con nuestro equipo» a la guía existente (sin landing ni QR nuevos). El servidor valida el token de estadía vigente (mismo formato HMAC de los llaveros), resuelve la habitación y registra una solicitud por estadía. Solo Carola/Noelia (caja) y administración pueden tomarla; el contacto es únicamente por el WhatsApp corporativo +56 9 5615 4280 (el enlace `wa.me` solo se entrega a ellas). El resto del equipo ve la solicitud pero no el teléfono.
+- **Dejar una nota**: audio desde Android/iPhone → almacenamiento privado (`cdm-notas`) → confirmación «Nota recibida por administración» solo cuando ya quedó guardada → transcripción y análisis por IA (servidor) → pendientes organizados en el panel de Carola. Los audios se escuchan con URL firmada de 5 minutos.
+- **Asistente de administración**: propone mensajes, recordatorios y pendientes; nada se envía sin «Confirmar y enviar». Los programados salen por el cron `cdm-gestion-tick` (cada minuto).
+- **Secretos de IA (solo servidor, Edge Function `cdm-gestion`)**: `ANTHROPIC_API_KEY` (análisis y asistente) y `OPENAI_API_KEY` o `ELEVENLABS_API_KEY` (transcripción). `ESTADIAS_SECRETO` (el mismo de los llaveros) para validar el token de estadía. Sin las llaves de IA, todo lo demás funciona: las notas se guardan y se escuchan, y se pueden dictar indicaciones manualmente.
+- Migración: `sql/08_*` (rollback incluido). Función: `edge/cdm-gestion/index.ts`.
