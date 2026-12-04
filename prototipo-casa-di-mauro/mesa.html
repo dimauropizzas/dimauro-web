@@ -94,8 +94,7 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
     if (!activo && timer) { clearInterval(timer); timer = null; }
   }
   function consultar() {
-    if (!valida || document.hidden) return;
-    if (!formato) return;
+    if (!formato || document.hidden) return;
     fetch(API + '?mesa=' + n + '&k=' + k, { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (x) {
         if (x.d && x.d.ok) { valida = true; sector = x.d.sector || ''; titulo(); aplicar(x.d.llamados); }
