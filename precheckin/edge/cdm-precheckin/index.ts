@@ -34,7 +34,7 @@ function normalizar(d: Record<string, unknown>) {
   return {
     nombres: txt(d.nombres, 80), apellidos: txt(d.apellidos, 80), tipo_documento: txt(d.tipo_documento, 10).toLowerCase(), numero_documento: txt(d.numero_documento, 40),
     nacionalidad: txt(d.nacionalidad, 60), pais_residencia: txt(d.pais_residencia, 60), fecha_nacimiento: txt(d.fecha_nacimiento, 10),
-    email: txt(d.email, 120), telefono: txt(d.telefono, 30), hora_llegada: txt(d.hora_llegada, 5), patente: txt(d.patente, 12),
+    email: txt(d.email, 120), telefono: txt(d.telefono, 30), hora_desayuno: txt(d.hora_desayuno, 5),
     acompanantes: acomp, factura: bool(d.factura), factura_datos: { rut: txt(f.rut, 15), razon_social: txt(f.razon_social, 120), giro: txt(f.giro, 120), direccion: txt(f.direccion, 160) },
     alergias: txt(d.alergias, 300), consentimiento_alergias: bool(d.consentimiento_alergias), emergencia: txt(d.emergencia, 120), comentarios: txt(d.comentarios, 500),
     consentimiento: bool(d.consentimiento), idioma: txt(d.idioma, 2) || 'es',

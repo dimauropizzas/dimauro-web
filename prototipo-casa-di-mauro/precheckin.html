@@ -60,11 +60,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
 
   <form id="f" class="oculto" novalidate>
     <fieldset>
-      <legend data-t="s_titular">Titular de la reserva</legend>
-      <div class="fila">
-        <label><span data-t="nombres">Nombre(s)</span> *<input name="nombres" autocomplete="given-name" required maxlength="80"></label>
-        <label><span data-t="apellidos">Apellidos</span> *<input name="apellidos" autocomplete="family-name" required maxlength="80"></label>
-      </div>
+      <legend data-t="s_titular">Tus datos</legend>
       <div class="fila">
         <label><span data-t="tipo_doc">Tipo de documento</span> *
           <select name="tipo_documento" required>
@@ -94,11 +90,13 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     </fieldset>
 
     <fieldset>
-      <legend data-t="s_llegada">Tu llegada</legend>
-      <div class="fila">
-        <label><span data-t="hora">Hora estimada de llegada</span> <span class="opt">(9:00–00:00)</span><input name="hora_llegada" type="time"></label>
-        <label><span data-t="patente">Patente del auto</span> <span class="opt" data-t="opcional">(opcional)</span><input name="patente" maxlength="12"></label>
-      </div>
+      <legend data-t="s_llegada">Desayuno</legend>
+      <label><span data-t="desayuno">El desayuno sureño está incluido y se sirve entre las 9:00 y las 11:00. ¿A qué hora te gustaría tomarlo?</span>
+        <select name="hora_desayuno"><option value="">—</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option></select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-t="s_estadia">Para tu estadía</legend>
       <label class="check"><input type="checkbox" name="factura" id="factura"> <span data-t="factura">Necesito factura (empresa)</span></label>
       <div id="facturaDatos" class="oculto">
         <div class="fila">
@@ -110,14 +108,10 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
           <label><span data-t="direccion">Dirección</span><input name="f_direccion" maxlength="160"></label>
         </div>
       </div>
-    </fieldset>
-
-    <fieldset>
-      <legend data-t="s_estadia">Para tu estadía</legend>
       <label><span data-t="alergias">Alergias o restricciones para el desayuno</span> <span class="opt" data-t="opcional">(opcional)</span><textarea name="alergias" rows="2" maxlength="300"></textarea></label>
       <label class="check"><input type="checkbox" name="consentimiento_alergias"> <span data-t="cons_alergias">Acepto que usen este dato de salud solo para preparar mi desayuno.</span></label>
       <label><span data-t="emergencia">Contacto de emergencia</span> <span class="opt" data-t="opcional">(opcional)</span><input name="emergencia" maxlength="120"></label>
-      <label><span data-t="comentarios">Comentarios</span> <span class="opt" data-t="opcional">(opcional)</span><textarea name="comentarios" rows="2" maxlength="500"></textarea></label>
+      <label><span data-t="comentarios">¿Tienes alguna necesidad especial o consulta?</span> <span class="opt" data-t="opcional">(opcional)</span><textarea name="comentarios" rows="2" maxlength="500"></textarea></label>
     </fieldset>
 
     <fieldset>
@@ -139,8 +133,8 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
   var T = (q.get('t') || '').toLowerCase();
   var L = {
     es: {},
-    en: { titulo: 'Pre-check-in', intro: 'Fill in your details before arriving and your check-in will be faster.', s_titular: 'Main guest', nombres: 'First name(s)', apellidos: 'Last name(s)', tipo_doc: 'ID type', pasaporte: 'Passport', otro: 'Other', num_doc: 'ID number', nacionalidad: 'Nationality', pais: 'Country of residence', nacimiento: 'Date of birth', opcional: '(optional)', email: 'Email', telefono: 'Phone / WhatsApp', s_acomp: 'Travel companions', acomp_nota: 'Add each person staying with you. For children, name and age are enough.', agregar: '+ Add person', s_llegada: 'Your arrival', hora: 'Estimated arrival time', patente: 'Car plate', factura: 'I need a company invoice (Chile)', razon: 'Company name', giro: 'Business activity', direccion: 'Address', s_estadia: 'For your stay', alergias: 'Allergies or breakfast restrictions', cons_alergias: 'I agree that this health information is used only to prepare my breakfast.', emergencia: 'Emergency contact', comentarios: 'Comments', s_priv: 'Privacy', cons: 'I agree that Grupo Di Mauro SpA (RUT 77.789.767-5) uses this data only to manage my stay, issue tax documents and meet legal obligations. It is stored securely and I can request access, correction or deletion by writing to Casa Di Mauro.', enviar: 'Send pre-check-in', obligatorio: 'required', a_nombre: 'Full name', a_doc: 'ID number', a_nac: 'Nationality', a_menor: 'Under 18', a_edad: 'Age', quitar: 'Remove', cargando: 'Loading your booking…', listo: 'Thank you! We received your pre-check-in. See you soon at Casa Di Mauro.', ya: 'We already have your pre-check-in. You can send it again if something changed.', link_invalido: 'This link is not valid. Please check the message we sent you or contact Casa Di Mauro.', link_vencido: 'This link has expired.', reserva_cancelada: 'This booking is cancelled.', faltan: 'Please complete the highlighted fields.', red: 'No connection. Please try again.', error: 'We could not save your data. Please try again in a few minutes.', resumen: function (d) { return (d.nombre ? d.nombre + ' · ' : '') + fecha(d.llegada, 'en') + ' → ' + fecha(d.salida, 'en'); } },
-    pt: { titulo: 'Pré-check-in', intro: 'Preencha seus dados antes de chegar e seu check-in será mais rápido.', s_titular: 'Titular da reserva', nombres: 'Nome(s)', apellidos: 'Sobrenome(s)', tipo_doc: 'Tipo de documento', pasaporte: 'Passaporte', otro: 'Outro', num_doc: 'Nº do documento', nacionalidad: 'Nacionalidade', pais: 'País de residência', nacimiento: 'Data de nascimento', opcional: '(opcional)', email: 'Email', telefono: 'Telefone / WhatsApp', s_acomp: 'Acompanhantes', acomp_nota: 'Adicione cada pessoa que se hospeda com você. Para menores, basta nome e idade.', agregar: '+ Adicionar pessoa', s_llegada: 'Sua chegada', hora: 'Horário estimado de chegada', patente: 'Placa do carro', factura: 'Preciso de fatura para empresa (Chile)', razon: 'Razão social', giro: 'Atividade', direccion: 'Endereço', s_estadia: 'Para sua estadia', alergias: 'Alergias ou restrições para o café da manhã', cons_alergias: 'Aceito que este dado de saúde seja usado só para preparar meu café da manhã.', emergencia: 'Contato de emergência', comentarios: 'Comentários', s_priv: 'Privacidade', cons: 'Aceito que o Grupo Di Mauro SpA (RUT 77.789.767-5) use estes dados apenas para gerenciar minha estadia, emitir documentos fiscais e cumprir obrigações legais. Eles são guardados com segurança e posso pedir acesso, correção ou exclusão escrevendo para a Casa Di Mauro.', enviar: 'Enviar pré-check-in', obligatorio: 'obrigatório', a_nombre: 'Nome completo', a_doc: 'Nº do documento', a_nac: 'Nacionalidade', a_menor: 'Menor de 18', a_edad: 'Idade', quitar: 'Remover', cargando: 'Carregando sua reserva…', listo: 'Obrigado! Recebemos seu pré-check-in. Até breve na Casa Di Mauro.', ya: 'Já temos seu pré-check-in. Você pode enviá-lo de novo se algo mudou.', link_invalido: 'Este link não é válido. Revise a mensagem que enviamos ou fale com a Casa Di Mauro.', link_vencido: 'Este link expirou.', reserva_cancelada: 'Esta reserva está cancelada.', faltan: 'Complete os campos marcados.', red: 'Sem conexão. Tente novamente.', error: 'Não foi possível salvar seus dados. Tente novamente em alguns minutos.', resumen: function (d) { return (d.nombre ? d.nombre + ' · ' : '') + fecha(d.llegada, 'pt') + ' → ' + fecha(d.salida, 'pt'); } }
+    en: { titulo: 'Pre-check-in', intro: 'Fill in your details before arriving and your check-in will be faster.', s_titular: 'Your details', tipo_doc: 'ID type', pasaporte: 'Passport', otro: 'Other', num_doc: 'ID number', nacionalidad: 'Nationality', pais: 'Country of residence', nacimiento: 'Date of birth', opcional: '(optional)', email: 'Email', telefono: 'Phone / WhatsApp', s_acomp: 'Travel companions', acomp_nota: 'Add each person staying with you. For children, name and age are enough.', agregar: '+ Add person', s_llegada: 'Breakfast', desayuno: 'Southern-style breakfast is included and served between 9:00 and 11:00. What time would you like it?', factura: 'I need a company invoice (Chile)', razon: 'Company name', giro: 'Business activity', direccion: 'Address', s_estadia: 'For your stay', alergias: 'Allergies or breakfast restrictions', cons_alergias: 'I agree that this health information is used only to prepare my breakfast.', emergencia: 'Emergency contact', comentarios: 'Any special needs or questions?', s_priv: 'Privacy', cons: 'I agree that Grupo Di Mauro SpA (RUT 77.789.767-5) uses this data only to manage my stay, issue tax documents and meet legal obligations. It is stored securely and I can request access, correction or deletion by writing to Casa Di Mauro.', enviar: 'Send pre-check-in', obligatorio: 'required', a_nombre: 'Full name', a_doc: 'ID number', a_nac: 'Nationality', a_menor: 'Under 18', a_edad: 'Age', quitar: 'Remove', cargando: 'Loading your booking…', listo: 'Thank you! We received your pre-check-in. See you soon at Casa Di Mauro.', ya: 'We already have your pre-check-in. You can send it again if something changed.', link_invalido: 'This link is not valid. Please check the message we sent you or contact Casa Di Mauro.', link_vencido: 'This link has expired.', reserva_cancelada: 'This booking is cancelled.', faltan: 'Please complete the highlighted fields.', red: 'No connection. Please try again.', error: 'We could not save your data. Please try again in a few minutes.', resumen: function (d) { return (d.nombre ? d.nombre + ' · ' : '') + fecha(d.llegada, 'en') + ' → ' + fecha(d.salida, 'en'); } },
+    pt: { titulo: 'Pré-check-in', intro: 'Preencha seus dados antes de chegar e seu check-in será mais rápido.', s_titular: 'Seus dados', tipo_doc: 'Tipo de documento', pasaporte: 'Passaporte', otro: 'Outro', num_doc: 'Nº do documento', nacionalidad: 'Nacionalidade', pais: 'País de residência', nacimiento: 'Data de nascimento', opcional: '(opcional)', email: 'Email', telefono: 'Telefone / WhatsApp', s_acomp: 'Acompanhantes', acomp_nota: 'Adicione cada pessoa que se hospeda com você. Para menores, basta nome e idade.', agregar: '+ Adicionar pessoa', s_llegada: 'Café da manhã', desayuno: 'O café da manhã sulista está incluído e é servido entre 9:00 e 11:00. A que horas você gostaria de tomá-lo?', factura: 'Preciso de fatura para empresa (Chile)', razon: 'Razão social', giro: 'Atividade', direccion: 'Endereço', s_estadia: 'Para sua estadia', alergias: 'Alergias ou restrições para o café da manhã', cons_alergias: 'Aceito que este dado de saúde seja usado só para preparar meu café da manhã.', emergencia: 'Contato de emergência', comentarios: 'Tem alguma necessidade especial ou dúvida?', s_priv: 'Privacidade', cons: 'Aceito que o Grupo Di Mauro SpA (RUT 77.789.767-5) use estes dados apenas para gerenciar minha estadia, emitir documentos fiscais e cumprir obrigações legais. Eles são guardados com segurança e posso pedir acesso, correção ou exclusão escrevendo para a Casa Di Mauro.', enviar: 'Enviar pré-check-in', obligatorio: 'obrigatório', a_nombre: 'Nome completo', a_doc: 'Nº do documento', a_nac: 'Nacionalidade', a_menor: 'Menor de 18', a_edad: 'Idade', quitar: 'Remover', cargando: 'Carregando sua reserva…', listo: 'Obrigado! Recebemos seu pré-check-in. Até breve na Casa Di Mauro.', ya: 'Já temos seu pré-check-in. Você pode enviá-lo de novo se algo mudou.', link_invalido: 'Este link não é válido. Revise a mensagem que enviamos ou fale com a Casa Di Mauro.', link_vencido: 'Este link expirou.', reserva_cancelada: 'Esta reserva está cancelada.', faltan: 'Complete os campos marcados.', red: 'Sem conexão. Tente novamente.', error: 'Não foi possível salvar seus dados. Tente novamente em alguns minutos.', resumen: function (d) { return (d.nombre ? d.nombre + ' · ' : '') + fecha(d.llegada, 'pt') + ' → ' + fecha(d.salida, 'pt'); } }
   };
   var ES = { a_nombre: 'Nombre completo', a_doc: 'N° de documento', a_nac: 'Nacionalidad', a_menor: 'Menor de 18', a_edad: 'Edad', quitar: 'Quitar', cargando: 'Cargando tu reserva…', listo: '¡Gracias! Recibimos tu pre-check-in. Nos vemos pronto en Casa Di Mauro.', ya: 'Ya tenemos tu pre-check-in. Puedes volver a enviarlo si algo cambió.', link_invalido: 'Este link no es válido. Revisa el mensaje que te enviamos o escríbele a Casa Di Mauro.', link_vencido: 'Este link ya venció.', reserva_cancelada: 'Esta reserva está cancelada.', faltan: 'Completa los campos marcados.', red: 'Sin conexión. Intenta de nuevo.', error: 'No pudimos guardar tus datos. Intenta de nuevo en unos minutos.', resumen: function (d) { return (d.nombre ? d.nombre + ' · ' : '') + fecha(d.llegada, 'es') + ' → ' + fecha(d.salida, 'es'); } };
   document.querySelectorAll('[data-t]').forEach(function (el) { ES[el.getAttribute('data-t')] = ES[el.getAttribute('data-t')] || el.textContent; });
@@ -189,9 +183,9 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     var f = ev.target, v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); }, c = function (n) { return !!(f.elements[n] && f.elements[n].checked); };
     f.querySelectorAll('.err-campo').forEach(function (x) { x.classList.remove('err-campo'); });
     var datos = {
-      nombres: v('nombres'), apellidos: v('apellidos'), tipo_documento: v('tipo_documento'), numero_documento: v('numero_documento'),
+      tipo_documento: v('tipo_documento'), numero_documento: v('numero_documento'),
       nacionalidad: v('nacionalidad'), pais_residencia: v('pais_residencia'), fecha_nacimiento: v('fecha_nacimiento'), email: v('email'), telefono: v('telefono'),
-      hora_llegada: v('hora_llegada'), patente: v('patente'), factura: c('factura'),
+      hora_desayuno: v('hora_desayuno'), factura: c('factura'),
       factura_datos: { rut: v('f_rut'), razon_social: v('f_razon_social'), giro: v('f_giro'), direccion: v('f_direccion') },
       alergias: v('alergias'), consentimiento_alergias: c('consentimiento_alergias'), emergencia: v('emergencia'), comentarios: v('comentarios'),
       consentimiento: c('consentimiento'), idioma: lang,
@@ -200,7 +194,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
         return { nombre: g('nombre'), documento: g('documento'), nacionalidad: g('nacionalidad'), menor: g('menor'), edad: g('edad') };
       }).filter(function (a) { return a.nombre; })
     };
-    var faltan = ['nombres', 'apellidos', 'numero_documento', 'nacionalidad', 'pais_residencia', 'email', 'telefono'].filter(function (k) { return !datos[k]; });
+    var faltan = ['numero_documento', 'nacionalidad', 'pais_residencia', 'email', 'telefono'].filter(function (k) { return !datos[k]; });
     if (!datos.consentimiento) faltan.push('consentimiento');
     if (faltan.length) { marcar(f, faltan); estado('err', 'faltan'); return; }
     var b = f.querySelector('button.enviar'); b.disabled = true;
