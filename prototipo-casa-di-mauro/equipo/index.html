@@ -125,6 +125,11 @@ input[type=date],input[type=datetime-local],input[type=number]{width:100%;paddin
   <div id="paso1">
     <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Tu correo" autocapitalize="off">
     <button class="btn" id="enviarCodigo">Recibir código</button>
+    <button class="btn sec" id="verAcc">Tengo un código de acceso</button>
+    <div id="accBox" class="oculto">
+      <input id="codAcc" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Código de 8 dígitos">
+      <button class="btn" id="entrarAcc">Entrar con el código</button>
+    </div>
   </div>
   <div id="paso2" class="oculto">
     <p>Te enviamos un código a <b id="emailMostrado"></b>. Ingrésalo aquí.</p>
@@ -233,6 +238,23 @@ $('enviarCodigo').onclick = function () {
     try { localStorage.setItem('cdm_login_pend', JSON.stringify({ email: email, t: Date.now() })); } catch (e) {} $('emailMostrado').textContent = email; $('paso1').classList.add('oculto'); $('paso2').classList.remove('oculto');
     msg($('loginMsg'), 'ok', 'Código enviado. Revisa tu correo (y la carpeta de spam).'); $('codigo').focus();
   }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
+};
+$('verAcc').onclick = function () { $('accBox').classList.toggle('oculto'); $('codAcc').focus(); };
+$('entrarAcc').onclick = function () {
+  var email = $('email').value.trim().toLowerCase(), cod = $('codAcc').value.replace(/\D/g, '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg($('loginMsg'), 'err', 'Escribe tu correo completo arriba.');
+  if (cod.length !== 8) return msg($('loginMsg'), 'err', 'El código de acceso tiene 8 dígitos.');
+  var b = $('entrarAcc'); b.disabled = true; msg($('loginMsg'), 'info', 'Verificando…');
+  fetch(GAPI + '?op=canjear', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ email: email, codigo: cod }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok || !d.token_hash) { b.disabled = false; return msg($('loginMsg'), 'err', d.codigo === 'demasiadas' ? 'Demasiados intentos. Espera unos minutos.' : 'Código incorrecto o vencido. Pide uno nuevo a administración.'); }
+      return authFetch('/verify', { type: 'magiclink', token_hash: d.token_hash }).then(function (x) {
+        b.disabled = false;
+        if (!x.ok || !x.d.access_token) return msg($('loginMsg'), 'err', 'No pudimos iniciar la sesión. Pide un código nuevo.');
+        guardar(desdeToken(x.d)); msg($('loginMsg'), '', ''); iniciar();
+      });
+    }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
 };
 $('otroCorreo').onclick = function () { localStorage.removeItem('cdm_login_pend'); $('paso2').classList.add('oculto'); $('paso1').classList.remove('oculto'); msg($('loginMsg'), '', ''); };
 $('verificar').onclick = function () {
@@ -628,12 +650,15 @@ function rutHTML() {
 }
 function indHTML() {
   var op = '<option value="">Todo el equipo</option>' + adm.equipo.filter(function (e) { return e.activo; }).map(function (e) { return '<option value="' + e.id + '">' + esc(e.nombre) + '</option>'; }).join('');
+  var acc = '<div class="fila"><b>Acceso temporal</b><div class="note">Si alguien no logra entrar con el código del correo, genera un código de un solo uso (15 min) y entrégaselo.</div><select id="aqPara">' + adm.equipo.filter(function (e) { return e.activo; }).map(function (e) { return '<option value="' + e.id + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select><button class="btn" id="aqGen">Generar código de acceso</button><div id="aqOut"></div></div>';
   var h = '<div class="fila"><label>Para</label><select id="iPara">' + op + '</select><label>Indicación o recordatorio</label><textarea id="iTxt" rows="3" placeholder="Ej.: Mañana tenemos un grupo de 30 personas a las 19:00"></textarea><label>Programar (opcional)</label><input type="datetime-local" id="iCuando"><button class="btn" id="iEnviar">Enviar</button><div id="iMsg"></div></div><h2>Enviadas</h2>';
+  h += acc;
   h += adm.mensajes.map(function (m) { var para = m.destino_tipo === 'todos' ? 'Todo el equipo' : nombreEq(m.destino_equipo_id); var v = m.lecturas.length, hh = m.lecturas.filter(function (l) { return l.hecho_en; }).length; return '<div class="fila"><div class="r"><b style="flex:1">' + esc(para) + '</b><span class="tag ' + (m.estado === 'enviado' ? 'v' : 'a') + '">' + (m.estado === 'enviado' ? 'Enviada' : 'Programada ' + new Date(m.programado_para).toLocaleString('es-CL', { timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'short' })) + '</span></div><div>' + esc(m.texto) + '</div>' + (m.estado === 'enviado' ? '<div class="note">Visto por ' + v + ' · hecho por ' + hh + '</div>' : '') + '</div>'; }).join('');
   return h;
 }
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t || !adm) return; var d = t.dataset;
+  if (t.id === 'aqGen') { t.disabled = true; apiG('acceso_emitir', { equipo_id: $('aqPara').value }).then(function (r) { t.disabled = false; $('aqOut').innerHTML = r.ok ? '<div class="msg ok" style="font-size:1.4em;letter-spacing:.15em;text-align:center"><b>' + esc(r.codigo) + '</b></div><div class="note">Para ' + esc(r.para) + ' · vale 15 minutos y sirve una sola vez.</div>' : '<div class="msg err">No se pudo generar.</div>'; }); return; }
   if (t.id === 'admCerrar') { $('adm').classList.add('oculto'); return; }
   if (d.at) { admTab = d.at; pintarAdm(); return; }
   if (t.id === 'aResumen') { t.disabled = true; $('aResumenOut').innerHTML = '<div class="msg info">Preparando…</div>'; apiG('resumen_dia').then(function (r) { t.disabled = false; $('aResumenOut').innerHTML = r.ok ? '<div class="fila" style="white-space:pre-wrap">' + esc(r.resumen) + '</div>' : '<div class="msg err">No se pudo preparar.</div>'; }); return; }

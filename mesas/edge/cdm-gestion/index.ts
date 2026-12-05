@@ -208,6 +208,30 @@ async function ctxHoy(yo: Yo) {
   return { ok: true, hoy, dias, mensajes, solicitudes, ahora };
 }
 
+
+// ── Acceso temporal: código de 8 dígitos de un solo uso (15 min) que SOLO administración emite. Sin él, el ingreso normal sigue siendo por correo. ──
+async function sha(s: string) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cdm-acceso:' + s)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+async function canjear(req: Request): Promise<Response> {
+  const ip = await hash(ipDe(req));
+  if (!await limite('cdm:cj:ip:' + ip, 20, 600)) return json(req, 429, { ok: false, codigo: 'demasiadas' });
+  let b: Record<string, unknown> = {}; try { b = await req.json(); } catch { /* */ }
+  const email = String(b.email ?? '').trim().toLowerCase(), codigo = String(b.codigo ?? '').replace(/\D/g, '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || codigo.length !== 8) return json(req, 400, { ok: false, codigo: 'datos' });
+  if (!await limite('cdm:cj:em:' + await hash(email), 5, 900)) return json(req, 429, { ok: false, codigo: 'demasiadas' });
+  const { data: eq } = await sb.from('cdm_equipo').select('id,activo').eq('tenant_id', TENANT).ilike('email', email).maybeSingle();
+  const malo = () => json(req, 401, { ok: false, codigo: 'codigo_invalido' });
+  if (!eq?.activo) return malo();
+  const h = await sha(codigo);
+  const { data: a } = await sb.from('cdm_acceso_temp').select('id').eq('equipo_id', eq.id).eq('hash', h).is('usado_en', null).gt('expira_en', new Date().toISOString()).maybeSingle();
+  if (!a) return malo();
+  const { data: u } = await sb.from('cdm_acceso_temp').update({ usado_en: new Date().toISOString() }).eq('id', a.id).is('usado_en', null).select('id');
+  if (!u?.length) return malo();
+  const { data: l, error } = await sb.auth.admin.generateLink({ type: 'magiclink', email });
+  const th = l?.properties?.hashed_token;
+  if (error || !th) return json(req, 502, { ok: false, codigo: 'no_se_pudo' });
+  return json(req, 200, { ok: true, token_hash: th });
+}
+
 async function equipo(req: Request): Promise<Response> {
   const jwt = (req.headers.get('authorization') ?? '').slice(7);
   const { data: u, error: ue } = await sb.auth.getUser(jwt);
@@ -330,6 +354,17 @@ async function adminAcciones(req: Request, accion: string, b: Record<string, any
         habitaciones: (unis ?? []).filter((u) => u.estado !== 'inactiva').map((u) => ({ id: u.id, numero: Number(u.numero), nombre: u.nombre })).sort((a, c) => a.numero - c.numero),
         cierres: (cier ?? []).map((c) => ({ id: c.id, hab: um.get(c.unidad_id), desde: c.primera_noche, hasta: c.ultima_noche, motivo: c.motivo })) });
     }
+    case 'acceso_emitir': {
+      if (!esUuid(b.equipo_id)) return json(req, 400, { ok: false, codigo: 'solicitud' });
+      const { data: e } = await sb.from('cdm_equipo').select('id,nombre,email,activo').eq('id', b.equipo_id).eq('tenant_id', TENANT).maybeSingle();
+      if (!e?.activo) return json(req, 404, { ok: false, codigo: 'no_encontrado' });
+      const n = new Uint32Array(1); crypto.getRandomValues(n); const codigo = String(n[0] % 100000000).padStart(8, '0');
+      await sb.from('cdm_acceso_temp').delete().eq('equipo_id', e.id).is('usado_en', null);
+      const expira = new Date(Date.now() + 15 * 60000);
+      const { error } = await sb.from('cdm_acceso_temp').insert({ equipo_id: e.id, hash: await sha(codigo), expira_en: expira.toISOString(), creado_por: yo.id });
+      if (error) return json(req, 500, { ok: false, codigo: 'error' });
+      return json(req, 200, { ok: true, codigo, para: e.nombre, expira_en: expira.toISOString() });
+    }
     case 'nota_audio': {
       if (!esUuid(b.id)) return json(req, 400, { ok: false, codigo: 'solicitud' });
       const { data: n } = await sb.from('cdm_nota').select('audio_ruta').eq('id', b.id).maybeSingle(); if (!n) return json(req, 404, { ok: false, codigo: 'no_encontrado' });
@@ -447,6 +482,7 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json(req, 405, { ok: false });
     if (op === 'tick') return await tick(req);
     if (op === 'huesped') return await huesped(req);
+    if (op === 'canjear') return await canjear(req);
     if (req.headers.get('authorization')?.startsWith('Bearer ')) return await equipo(req);
     return json(req, 401, { ok: false, codigo: 'sin_sesion' });
   } catch (e) {

@@ -1,5 +1,5 @@
 // Service worker · Gestión de Mesas Casa Di Mauro (solo avisos push + arranque instalable)
-const CACHE = 'cdm-equipo-v4';
+const CACHE = 'cdm-equipo-v5';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
