@@ -215,6 +215,13 @@ function mostrarLogin() {
   clearInterval(timerPanel); timerPanel = null;
   $('app').classList.add('oculto'); $('login').classList.remove('oculto');
   $('paso1').classList.remove('oculto'); $('paso2').classList.add('oculto');
+  /* iPhone: al salir a leer el correo la app se recarga; se recuerda el correo 20 min para seguir en el paso del código */
+  try {
+    var p = JSON.parse(localStorage.getItem('cdm_login_pend') || 'null');
+    if (p && p.email && Date.now() - p.t < 20 * 60000) {
+      $('emailMostrado').textContent = p.email; $('paso1').classList.add('oculto'); $('paso2').classList.remove('oculto'); $('email').value = p.email;
+    }
+  } catch (e) {}
 }
 $('enviarCodigo').onclick = function () {
   var email = $('email').value.trim().toLowerCase();
@@ -223,11 +230,11 @@ $('enviarCodigo').onclick = function () {
   authFetch('/otp', { email: email, create_user: true }).then(function (x) {
     b.disabled = false;
     if (!x.ok) return msg($('loginMsg'), 'err', 'No pudimos enviar el código. Espera un minuto e intenta de nuevo.');
-    $('emailMostrado').textContent = email; $('paso1').classList.add('oculto'); $('paso2').classList.remove('oculto');
+    try { localStorage.setItem('cdm_login_pend', JSON.stringify({ email: email, t: Date.now() })); } catch (e) {} $('emailMostrado').textContent = email; $('paso1').classList.add('oculto'); $('paso2').classList.remove('oculto');
     msg($('loginMsg'), 'ok', 'Código enviado. Revisa tu correo (y la carpeta de spam).'); $('codigo').focus();
   }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
 };
-$('otroCorreo').onclick = function () { $('paso2').classList.add('oculto'); $('paso1').classList.remove('oculto'); msg($('loginMsg'), '', ''); };
+$('otroCorreo').onclick = function () { localStorage.removeItem('cdm_login_pend'); $('paso2').classList.add('oculto'); $('paso1').classList.remove('oculto'); msg($('loginMsg'), '', ''); };
 $('verificar').onclick = function () {
   var token = $('codigo').value.replace(/\D/g, ''), email = $('emailMostrado').textContent;
   if (token.length < 6) return msg($('loginMsg'), 'err', 'Ingresa el código completo.');
@@ -235,7 +242,7 @@ $('verificar').onclick = function () {
   authFetch('/verify', { type: 'email', email: email, token: token }).then(function (x) {
     b.disabled = false;
     if (!x.ok || !x.d.access_token) return msg($('loginMsg'), 'err', 'Código incorrecto o vencido. Pide uno nuevo.');
-    guardar(desdeToken(x.d)); msg($('loginMsg'), '', ''); iniciar();
+    localStorage.removeItem('cdm_login_pend'); guardar(desdeToken(x.d)); msg($('loginMsg'), '', ''); iniciar();
   }).catch(function () { b.disabled = false; msg($('loginMsg'), 'err', 'Sin conexión. Intenta de nuevo.'); });
 };
 
