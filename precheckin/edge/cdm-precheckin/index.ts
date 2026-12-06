@@ -28,7 +28,7 @@ const txt = (v: unknown, n: number) => (typeof v === 'string' || typeof v === 'n
 function normalizar(d: Record<string, unknown>) {
   const acomp = Array.isArray(d.acompanantes) ? d.acompanantes.slice(0, 20).map((a) => {
     const x = (a ?? {}) as Record<string, unknown>;
-    return { nombre: txt(x.nombre, 120), documento: txt(x.documento, 40), nacionalidad: txt(x.nacionalidad, 60), menor: bool(x.menor), edad: txt(x.edad, 3) };
+    return { nombre: txt(x.nombre, 120), documento: txt(x.documento, 40), nacionalidad: txt(x.nacionalidad, 60), menor: bool(x.menor), edad: txt(x.edad, 3), telefono: txt(x.telefono, 30) };
   }) : [];
   const f = (d.factura_datos ?? {}) as Record<string, unknown>;
   return {
