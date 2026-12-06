@@ -81,7 +81,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs-acomp">
       <legend data-t="s_acomp">Acompañantes</legend>
       <p class="nota" data-t="acomp_nota">Agrega a cada persona que se aloja contigo. Para menores basta nombre y edad.</p>
       <div id="acomps"></div>
@@ -173,7 +173,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     if (!d || !d.ok) { estado('err', (d && t(d.codigo)) ? d.codigo : 'link_invalido'); return; }
     info = d; aplicar();
     document.getElementById('f').classList.remove('oculto');
-    var personas = Math.max(0, (d.personas || 1) - 1); for (var i = 0; i < Math.min(personas, 8); i++) addAcomp();
+    var personas = Math.max(0, (d.personas || 1) - 1); if (personas === 0) document.getElementById("fs-acomp").hidden = true; for (var i = 0; i < Math.min(personas, 8); i++) addAcomp();
     if (d.completado) estado('info', 'ya'); else document.getElementById('estado').className = '';
   }).catch(function () { estado('err', 'red'); });
   document.getElementById('f').addEventListener('submit', function (ev) {
