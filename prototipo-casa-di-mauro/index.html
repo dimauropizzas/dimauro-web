@@ -1714,7 +1714,7 @@ function evCalH(min,max,i,peq){var mp=evMapa(min,max,i,peq),ks=Object.keys(mp).s
 G.cur=null;
 function waLink(txt){return wa(txt)}
 function gdispDraw(){
-  var min=G.n?G.f:'2026-12-04',max=G.n?G.o:'2027-03-31',dI=$('gday');dI.min=min;dI.max=max;
+  var min=G.n?G.f:(HOYCL>'2026-12-04'?HOYCL:'2026-12-04'),max=G.n?G.o:'2027-03-31',dI=$('gday');dI.min=min;dI.max=max;
   if(G.day&&(G.day<min||G.day>max))G.day='';
   if(G.cur!==null&&(!G.pset||G.p>EXPS[G.cur].cap))G.cur=null;
   if(G.pset&&G.cur===null&&G.want!=null&&G.p<=EXPS[G.want].cap){G.cur=G.want;G.ver=true;G.want=null}
@@ -1943,6 +1943,9 @@ function route(){
 window.addEventListener('hashchange',function(){route();setTimeout(syncBar,0)});
 $('back').onclick=function(){location.hash='#inicio'};
 document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){location.hash='#inicio'}});
+/* Fechas por defecto al día: hoy (hora de Chile) y +2 noches; nunca fechas pasadas */
+var HOYCL=(function(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago'}).format(new Date())}catch(e){return ISO(new Date())}})();
+['hci','ci'].forEach(function(i){var a=$(i),b=$(i==='ci'?'co':'hco');if(!a||!b)return;var d=HOYCL>'2026-12-04'?HOYCL:'2026-12-04';a.min=HOYCL;a.value=d;b.min=ISO(new Date(FEC(d).getTime()+864e5));b.value=ISO(new Date(FEC(d).getTime()+2*864e5))});
 $('ci').addEventListener('change',function(){if(!$('co').value||$('co').value<=$('ci').value){$('co').value=ISO(new Date(FEC($('ci').value).getTime()+864e5))}});
 ['ci','co','pp'].forEach(function(i){$(i).addEventListener('change',function(){renderRooms()})});
 
