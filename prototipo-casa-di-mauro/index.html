@@ -750,7 +750,6 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
 <button class="chat-b" id="cb" type="button" data-i18n-attr="aria-label:ry.aria"><img src="img/logo.webp" alt=""><i class="dot" aria-hidden="true"></i><span class="t" data-i18n="ry.btn">Pregúntale a Rayén</span></button>
 <div class="chat" id="chat" hidden data-lang="es"><div class="h"><img src="img/logo.webp" alt=""><span style="flex:1" data-i18n="ry.h">Rayén · asistente</span><a id="cwa" href="https://wa.me/56956154280" target="_blank" rel="noopener" data-i18n-attr="aria-label:ry.wa;title:ry.wa" style="color:#f6f0e1;display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.100-1.500-.7-2.400-1.300-3.400-2.900-.2-.3.200-.3.700-1.100.1-.2 0-.4 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400s.6 2.200 1.400 3.100c1.500 1.800 3.400 2.800 5.300 3.300.8.200 1.500.2 2 .1.600-.1 1.500-.6 1.700-1.200.2-.6.200-1.100.1-1.200-.1-.1-.2-.2-.5-.3z"/></svg></a><button id="cx" type="button" style="background:none;border:0;color:#f6f0e1;font-size:22px;cursor:pointer" data-i18n-attr="aria-label:close">×</button></div><div class="m" id="cm" role="log" aria-live="polite"></div><div class="q" id="cq"></div><form class="cf" id="cf" autocomplete="off"><input id="rci" type="text" maxlength="600" enterkeyhint="send" autocomplete="off"><button type="submit" id="cs">➤</button></form></div>
 
-<div class="pop" id="pop" hidden role="dialog" aria-modal="true" data-i18n-attr="aria-label:pop.aria"><div class="pbox"><button type="button" class="px" id="pox" data-i18n-attr="aria-label:close">×</button><img id="popimg" src="img/reinauguracion-pizzalibre.jpg" alt=""><div class="pa"><div class="nes" id="popinfo"></div><a class="btn" id="pob" href="#" target="_blank" rel="noopener">Compra tu preventa por WhatsApp</a></div></div></div>
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 
 <script>
@@ -1980,16 +1979,7 @@ function popTexts(){
   $('popinfo').innerHTML='<b>'+t('pop.info')+'</b><br>'+t('pop.info2',{a:CLP(13000),b:CLP(10000),c:CLP(15000),d:CLP(12000)});
   $('pob').href=wa(t('pop.wa',{m:t(pre?'pop.m1':'pop.m2')}));
   $('pob').textContent=t(pre?'pop.pre':'pop.now')}
-(function(){
-  var iso=new Date(Date.now()-3*36e5).toISOString().slice(0,10),pre=iso<='2026-11-30',po=$('pop');
-  if(iso>'2026-12-05')return;
-  POP.on=true;POP.pre=pre;popTexts();
-  function cerrar(){po.hidden=true;document.body.style.overflow='';if(!location.hash||location.hash==='#inicio')window.scrollTo(0,0)}
-  $('pox').onclick=cerrar;
-  po.addEventListener('click',function(e){if(e.target===po)cerrar()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!po.hidden)cerrar()});
-  setTimeout(function(){po.hidden=false;document.body.style.overflow='hidden'},500);
-})();
+/* Ventana de reinauguración retirada el 7 de dic (la promoción de pizza libre terminó). */
 
 $('hci').addEventListener('change',function(){if(!$('hco').value||$('hco').value<=$('hci').value){$('hco').value=ISO(new Date(FEC($('hci').value).getTime()+864e5))}});
 $('hgo').onclick=function(){
