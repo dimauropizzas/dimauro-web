@@ -114,6 +114,12 @@ a.tomar.wa{text-decoration:none;display:inline-block;background:#1d7a4d}
 .chatin{display:flex;gap:8px;margin-top:10px}.chatin .btn{width:auto;margin-top:0}
 textarea{width:100%;padding:12px;border:1px solid var(--oro);border-radius:12px;font-size:17px}
 input[type=date],input[type=datetime-local],input[type=number]{width:100%;padding:12px;border:1px solid var(--oro);border-radius:12px;font-size:17px;background:#fff}
+.nhero{background:var(--verde);color:#fff;border-radius:14px;padding:14px;margin-bottom:10px}.nhero small{opacity:.85;display:block}.nhero b{font-size:2em;display:block;line-height:1.2}
+.nhero .g4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.nhero .g4 div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:.85em}.nhero .g4 span{display:block;font-weight:700;font-size:1.1em}
+.n3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center}.n3 div{background:#fff;border:1px solid #c5af77;border-radius:12px;padding:8px 4px;font-size:.8em;color:#4a5a50}.n3 b{display:block;color:#1c1c1c;font-size:1.15em}
+.nbar{height:8px;border-radius:99px;background:var(--crema2);overflow:hidden;margin-top:6px}.nbar i{display:block;height:100%;background:var(--verde)}
+.nseg{display:flex;gap:6px;margin:6px 0 10px}.nseg button{flex:1;border:1px solid #c5af77;background:#fff;border-radius:12px;padding:10px;font-weight:600;color:var(--verde)}.nseg button.on{background:var(--verde);color:#fff}
+.btn.sm{margin-top:8px;padding:10px;font-size:15px}
 </style>
 </head>
 <body>
@@ -602,7 +608,7 @@ function abrirAdm() { $('adm').classList.remove('oculto'); cargarAdm(); }
 function cargarAdm() { return apiG('admin').then(function (d) { if (d && d.ok) { adm = d; pintarAdm(); } }); }
 function nombreEq(id) { var e = adm && adm.equipo.filter(function (x) { return x.id === id; })[0]; return e ? e.nombre : '—'; }
 function pintarAdm() {
-  var tabs = [['novedades', 'Novedades'], ['asistente', 'Asistente'], ['notas', 'Notas'], ['pend', 'Pendientes'], ['aloj', 'Alojamiento'], ['rut', 'Rutinas'], ['ind', 'Indicaciones']];
+  var tabs = [['novedades', 'Novedades'], ['neg', 'Negocio'], ['asistente', 'Asistente'], ['notas', 'Notas'], ['pend', 'Pendientes'], ['aloj', 'Alojamiento'], ['rut', 'Rutinas'], ['ind', 'Indicaciones']];
   var h = '<div class="admtop"><b>Administración</b><button class="ib" id="admCerrar">✕</button></div><div class="tabs">' + tabs.map(function (t) { return '<button data-at="' + t[0] + '" class="' + (admTab === t[0] ? 'on' : '') + '">' + t[1] + (t[0] === 'notas' ? (adm.notas.filter(function (n) { return !n.revisada_en; }).length ? '<i>' + adm.notas.filter(function (n) { return !n.revisada_en; }).length + '</i>' : '') : '') + '</button>'; }).join('') + '</div><div class="admbody">';
   if (admTab === 'novedades') {
     h += '<button class="btn" id="aResumen">Resumen del día</button><div id="aResumenOut"></div><h2>Pendientes abiertos (' + adm.pendientes.length + ')</h2>' + adm.pendientes.slice(0, 6).map(pendHTML).join('') +
@@ -615,6 +621,7 @@ function pintarAdm() {
   }
   if (admTab === 'notas') h += adm.notas.length ? adm.notas.map(notaHTML).join('') : '<div class="sinllamados">Aún no hay notas.</div>';
   if (admTab === 'pend') h += '<div class="fila"><label>Nuevo pendiente</label><input type="text" id="pNuevo" placeholder="Qué hay que hacer"><button class="btn" id="pAdd">Agregar</button></div>' + (adm.pendientes.length ? adm.pendientes.map(pendHTML).join('') : '<div class="sinllamados">Sin pendientes abiertos.</div>');
+  if (admTab === 'neg') h += negHTML();
   if (admTab === 'aloj') h += alojHTML();
   if (admTab === 'rut') h += rutHTML();
   if (admTab === 'ind') h += indHTML();
@@ -656,11 +663,76 @@ function indHTML() {
   h += adm.mensajes.map(function (m) { var para = m.destino_tipo === 'todos' ? 'Todo el equipo' : nombreEq(m.destino_equipo_id); var v = m.lecturas.length, hh = m.lecturas.filter(function (l) { return l.hecho_en; }).length; return '<div class="fila"><div class="r"><b style="flex:1">' + esc(para) + '</b><span class="tag ' + (m.estado === 'enviado' ? 'v' : 'a') + '">' + (m.estado === 'enviado' ? 'Enviada' : 'Programada ' + new Date(m.programado_para).toLocaleString('es-CL', { timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'short' })) + '</span></div><div>' + esc(m.texto) + '</div>' + (m.estado === 'enviado' ? '<div class="note">Visto por ' + v + ' · hecho por ' + hh + '</div>' : '') + '</div>'; }).join('');
   return h;
 }
+/* ───────── Negocio (solo administración): caja, delegaciones, huéspedes y su consumo ───────── */
+var NAPI = SUPA + '/functions/v1/cdm-negocio', neg = null, negVista = 'dias', negAb = null, negForm = false, negErr = '';
+function apiN(accion, extra) { return api(accion, extra, NAPI); }
+var TIPOSD = ['Familia', 'Amigos', 'Empresa', 'Colegio / Escuela', 'Club deportivo', 'Iglesia / Comunidad', 'Turismo organizado', 'Otro'];
+function clp(n) { return '$' + Math.round(n || 0).toLocaleString('es-CL'); }
+function nsum(ds) { return ds.reduce(function (t, d) { t.total += d.total; t.alojamiento += d.alojamiento; t.booking += d.booking; t.restaurante += d.restaurante; t.manuales += d.manuales; return t; }, { total: 0, alojamiento: 0, booking: 0, restaurante: 0, manuales: 0 }); }
+function npl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function cargarNeg() { return apiN('negocio').then(function (r) { if (r && r.ok) { neg = r; if (admTab === 'neg') pintarAdm(); } else if (admTab === 'neg') { neg = null; negErr = r && r.codigo === 'sin_permiso' ? 'Esta sección es solo para administración.' : 'No pudimos cargar el negocio. Reintenta en un momento.'; pintarAdm(); } }); }
+function negDeleg(d, hoy) {
+  var saldo = Math.max(0, d.acordado - d.pagado);
+  return '<div class="fila"><b>' + esc(d.nombre) + '</b>' + (d.tipo ? ' · ' + esc(d.tipo) : '') +
+    '<div class="note">' + (d.comuna ? 'De ' + esc(d.comuna) + ' · ' : '') + (d.personas ? npl(d.personas, 'persona', 'personas') : 'Personas: sin dato') + '</div>' +
+    '<div class="note">' + (d.llegada === hoy ? '<b>Llega hoy</b>' : 'Llega ' + esc(fechaCorta(d.llegada))) + (d.salida ? ' · sale ' + esc(fechaCorta(d.salida)) : '') + '</div>' +
+    (d.telefono ? '<div class="note">Tel: <a href="tel:' + esc(String(d.telefono).replace(/[^0-9+]/g, '')) + '">' + esc(d.telefono) + '</a></div>' : '') +
+    ((d.acordado || d.pagado) ? '<div class="note">Acordado ' + clp(d.acordado) + ' · Pagado ' + clp(d.pagado) + (d.acordado ? (saldo > 0 ? ' · <b>Falta ' + clp(saldo) + '</b>' : ' · <b>Pagado completo</b>') : '') + '</div>' : '') +
+    (d.notas ? '<div class="note">📝 ' + esc(d.notas) + '</div>' : '') +
+    '<div class="r"><button class="btn sm" data-np="' + d.id + '">Registrar pago</button><button class="btn sm sec" data-nc="' + d.id + '">Cancelar</button></div></div>';
+}
+function negHTML() {
+  if (!neg) return '<div class="sinllamados">' + esc(negErr || 'Cargando…') + '</div>';
+  var hoy = neg.hoy, dias = neg.dias, dH = dias.filter(function (d) { return d.fecha === hoy; })[0] || { total: 0, alojamiento: 0, booking: 0, restaurante: 0, manuales: 0 };
+  var ayer = dias.length > 1 ? dias[dias.length - 2] : null, sem = nsum(dias.slice(-7)), mes = nsum(dias.filter(function (d) { return d.fecha.slice(0, 7) === hoy.slice(0, 7); }));
+  var h = '<div class="nhero"><small>Hoy entró</small><b>' + clp(dH.total) + '</b><div class="g4"><div>Alojamiento<span>' + clp(dH.alojamiento) + '</span></div><div>Booking<span>' + clp(dH.booking) + '</span></div><div>Restaurante<span>' + clp(dH.restaurante) + '</span></div><div>Delegaciones<span>' + clp(dH.manuales) + '</span></div></div></div>' +
+    '<div class="n3"><div>Ayer<b>' + clp(ayer ? ayer.total : 0) + '</b></div><div>7 días<b>' + clp(sem.total) + '</b></div><div>Mes<b>' + clp(mes.total) + '</b></div></div>';
+  var hoyD = neg.delegaciones.filter(function (d) { return d.llegada <= hoy && (d.salida ? d.salida >= hoy : d.llegada === hoy); }), prox = neg.delegaciones.filter(function (d) { return d.llegada > hoy; });
+  h += '<h2>Delegaciones de hoy</h2>' + (hoyD.length ? hoyD.map(function (d) { return negDeleg(d, hoy); }).join('') : '<div class="sinllamados">Hoy no hay delegaciones anotadas.</div>');
+  if (prox.length) h += '<h2>Próximas delegaciones</h2>' + prox.map(function (d) { return negDeleg(d, hoy); }).join('');
+  if (!negForm) h += '<button class="btn" id="nNueva">+ Anotar delegación</button>';
+  else h += '<div class="fila"><b>Delegación que llega</b><label>Nombre</label><input type="text" id="nNom" maxlength="120"><label>Teléfono</label><input type="tel" id="nTel" maxlength="40"><label>De dónde viene (comuna)</label><input type="text" id="nCom" maxlength="80"><label>Tipo de agrupación</label><select id="nTipo">' + TIPOSD.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select><label>Cuántas personas son</label><input type="text" inputmode="numeric" id="nPer"><label>Llegada</label><input type="date" id="nLleg" value="' + esc(hoy) + '"><label>Salida (opcional)</label><input type="date" id="nSal"><label>Monto acordado (CLP, opcional)</label><input type="text" inputmode="numeric" id="nAcu"><label>Pagó ahora (CLP, opcional)</label><input type="text" inputmode="numeric" id="nPag"><label>Medio de pago</label><select id="nMed"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select><label>Notas</label><input type="text" id="nNot" maxlength="400" placeholder="almuerzos, alergias, horario…"><div id="nMsg"></div><div class="r"><button class="btn sm" id="nGuardar">Guardar</button><button class="btn sm sec" id="nCancelarForm">Cerrar</button></div></div>';
+  h += '<h2>Huéspedes en la casa · consumo en el restaurante</h2>';
+  h += neg.enCasa.length ? neg.enCasa.map(function (x) { return '<div class="fila"><b>' + esc(x.nombre) + '</b> · ' + esc(x.habitacion || 'Sin habitación') + '<div class="note">' + npl(x.personas, 'persona', 'personas') + ' · ' + esc(fechaCorta(x.entrada)) + ' al ' + esc(fechaCorta(x.salida)) + '</div><div class="note">Consumo anotado: <b>' + clp(x.consumo) + '</b></div><button class="btn sm sec" data-nk="' + x.reservaId + '">+ Anotar consumo</button></div>'; }).join('') : '<div class="sinllamados">No hay huéspedes alojados hoy.</div>';
+  var c = neg.consumo;
+  h += '<div class="fila"><b>Gasto promedio por huésped</b>' + (c.porPersonaNoche !== null ? '<div class="nhero" style="margin:8px 0 0"><b>' + clp(c.porPersonaNoche) + '</b><small>por persona y noche · desde ' + esc(fechaCorta(c.desde)) + '</small></div><div class="note">Anotado ' + clp(c.total) + ' en ' + npl(c.estadiasConConsumo, 'estadía', 'estadías') + ', sobre ' + c.personaNoches + ' noches-persona. No se suma a la caja: ya está en las ventas de Fudo.</div>' : '<div class="note">Aún no hay consumos anotados. Cuando un huésped consuma, toca «Anotar consumo» con el total de la cuenta de Fudo.</div>') + '</div>';
+  if (neg.bookingSinValor.length) h += '<div class="fila"><b>Booking sin valor (' + neg.bookingSinValor.length + ')</b><div class="note">No suman hasta que anotes el neto que recibes.</div>' + neg.bookingSinValor.map(function (r) { return '<div style="margin-top:8px"><b>' + esc(r.nombre) + '</b> · ' + esc(r.entrada) + ' al ' + esc(r.salida) + '<div class="r"><input type="text" inputmode="numeric" placeholder="Neto (CLP)" data-nbi="' + r.id + '" style="flex:1"><button class="btn sm" data-nb="' + r.id + '" style="width:auto;margin:0">OK</button></div></div>'; }).join('') + '</div>';
+  h += '<h2>Caja</h2><div class="nseg">' + [['dias', 'Días'], ['sem', 'Semanas'], ['mes', 'Meses']].map(function (v) { return '<button data-nv="' + v[0] + '" class="' + (negVista === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div>';
+  var filas = [], K = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MM = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  if (negVista === 'dias') dias.slice(-14).reverse().forEach(function (d) { filas.push({ k: d.fecha, t: fechaCorta(d.fecha) + (d.fecha === hoy ? ' · hoy' : ''), d: d }); });
+  else if (negVista === 'sem') { var m = {}; dias.forEach(function (d) { var w = (new Date(d.fecha + 'T12:00:00Z').getUTCDay() + 6) % 7, l = new Date(Date.parse(d.fecha + 'T12:00:00Z') - w * 864e5).toISOString().slice(0, 10); (m[l] = m[l] || []).push(d); }); Object.keys(m).sort().reverse().slice(0, 12).forEach(function (l) { var ds = m[l], t = nsum(ds); t.n = ds.length; filas.push({ k: l, t: fechaCorta(ds[0].fecha) + ' al ' + fechaCorta(ds[ds.length - 1].fecha), d: t }); }); }
+  else { var mm = {}; dias.forEach(function (d) { (mm[d.fecha.slice(0, 7)] = mm[d.fecha.slice(0, 7)] || []).push(d); }); Object.keys(mm).sort().reverse().forEach(function (l) { var t = nsum(mm[l]); t.n = mm[l].length; filas.push({ k: l, t: MM[+l.slice(5, 7) - 1] + ' ' + l.slice(0, 4), d: t }); }); }
+  var mx = Math.max.apply(null, filas.map(function (f) { return f.d.total; }).concat([1]));
+  h += filas.map(function (f) { return '<div class="fila"><button type="button" data-nab="' + esc(f.k) + '" style="all:unset;display:block;width:100%;cursor:pointer"><div style="display:flex;justify-content:space-between"><span>' + esc(f.t) + '</span><b>' + clp(f.d.total) + '</b></div><div class="nbar"><i style="width:' + Math.round(f.d.total / mx * 100) + '%"></i></div>' + (f.d.n ? '<div class="note">Promedio diario ' + clp(f.d.total / f.d.n) + '</div>' : '') + '</button>' + (negAb === f.k ? '<div class="note" style="margin-top:6px">Alojamiento ' + clp(f.d.alojamiento) + ' · Booking ' + clp(f.d.booking) + ' · Restaurante ' + clp(f.d.restaurante) + ' · Delegaciones ' + clp(f.d.manuales) + '</div>' : '') + '</div>'; }).join('');
+  return h + '<p class="note">Booking cuenta el día del check-in, en neto. Alojamiento suma Khipu y pagos registrados. Restaurante viene de Fudo (ventas cerradas). Delegaciones suma los pagos que registras.</p>';
+}
+function negClick(t, d) {
+  var ok = function (r) { if (!r.ok) alert(r.mensaje || 'No se pudo guardar.'); cargarNeg(); };
+  var num = function (v) { return parseInt(String(v || '').replace(/[^0-9]/g, ''), 10) || 0; };
+  if (d.nv) { negVista = d.nv; negAb = null; pintarAdm(); return true; }
+  if (d.nab !== undefined) { negAb = negAb === d.nab ? null : d.nab; pintarAdm(); return true; }
+  if (t.id === 'nNueva') { negForm = true; pintarAdm(); return true; }
+  if (t.id === 'nCancelarForm') { negForm = false; pintarAdm(); return true; }
+  if (t.id === 'nGuardar') {
+    t.disabled = true;
+    apiN('delegacion_crear', { nombre: $('nNom').value, telefono: $('nTel').value, comuna: $('nCom').value, tipo: $('nTipo').value, personas: num($('nPer').value) || undefined, llegada: $('nLleg').value, salida: $('nSal').value || undefined, acordado: num($('nAcu').value) || undefined, pagado: num($('nPag').value) || undefined, medio: $('nMed').value, notas: $('nNot').value }).then(function (r) {
+      t.disabled = false; if (!r.ok) { msg($('nMsg'), 'err', r.mensaje || 'No se pudo guardar.'); return; }
+      negForm = false; cargarNeg();
+    });
+    return true;
+  }
+  if (d.np) { var m = num(prompt('¿Cuánto pagó? (CLP)')); if (!m) return true; var med = (prompt('¿Cómo pagó? transferencia / efectivo / tarjeta / otro', 'transferencia') || 'otro').toLowerCase(); apiN('delegacion_pago', { id: +d.np, monto: m, medio: med }).then(ok); return true; }
+  if (d.nc) { if (confirm('¿Cancelar esta delegación?')) apiN('delegacion_cancelar', { id: +d.nc }).then(ok); return true; }
+  if (d.nk) { var mc = num(prompt('¿Cuánto fue la cuenta? (CLP, total de Fudo)')); if (!mc) return true; apiN('consumo', { reservaId: +d.nk, monto: mc, nota: prompt('Nota (opcional): almuerzo, cena…') || '' }).then(ok); return true; }
+  if (d.nb) { var inp = document.querySelector('[data-nbi="' + d.nb + '"]'), v = num(inp && inp.value); if (v) apiN('booking_valor', { id: +d.nb, monto: v }).then(ok); return true; }
+  return false;
+}
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button'); if (!t || !adm) return; var d = t.dataset;
   if (t.id === 'aqGen') { t.disabled = true; apiG('acceso_emitir', { equipo_id: $('aqPara').value }).then(function (r) { t.disabled = false; $('aqOut').innerHTML = r.ok ? '<div class="msg ok" style="font-size:1.4em;letter-spacing:.15em;text-align:center"><b>' + esc(r.codigo) + '</b></div><div class="note">Para ' + esc(r.para) + ' · vale 15 minutos y sirve una sola vez.</div>' : '<div class="msg err">No se pudo generar.</div>'; }); return; }
   if (t.id === 'admCerrar') { $('adm').classList.add('oculto'); return; }
-  if (d.at) { admTab = d.at; pintarAdm(); return; }
+  if (d.at) { admTab = d.at; pintarAdm(); if (d.at === 'neg') cargarNeg(); return; }
+  if (negClick(t, d)) return;
   if (t.id === 'aResumen') { t.disabled = true; $('aResumenOut').innerHTML = '<div class="msg info">Preparando…</div>'; apiG('resumen_dia').then(function (r) { t.disabled = false; $('aResumenOut').innerHTML = r.ok ? '<div class="fila" style="white-space:pre-wrap">' + esc(r.resumen) + '</div>' : '<div class="msg err">No se pudo preparar.</div>'; }); return; }
   if (d.na) { apiG('nota_audio', { id: d.na }).then(function (r) { if (r.ok) { $('au-' + d.na).innerHTML = '<audio controls autoplay src="' + esc(r.url) + '" style="width:100%"></audio>'; cargarAdm(); } }); return; }
   if (d.nr) { apiG('nota_reprocesar', { id: d.nr }).then(function () { setTimeout(cargarAdm, 4000); }); return; }
