@@ -50,7 +50,7 @@ async function resumen(hoy: string) {
   }
   const pagadoPor: Record<string, number> = {};
   for (const m of manuales.data ?? []) if (m.delegacion_id) pagadoPor[m.delegacion_id] = (pagadoPor[m.delegacion_id] ?? 0) + num(m.monto);
-  const delegaciones = (deleg.data ?? []).map((d) => ({ id: d.id, nombre: d.nombre, telefono: d.telefono, comuna: d.comuna, tipo: d.tipo, personas: d.personas, llegada: String(d.fecha_llegada), salida: d.fecha_salida ? String(d.fecha_salida) : null, acordado: num(d.acordado), pagado: pagadoPor[d.id] ?? 0, notas: d.notas }));
+  const delegaciones = (deleg.data ?? []).map((d) => ({ id: d.id, nombre: d.nombre, telefono: d.telefono, comuna: d.comuna, tipo: d.tipo, personas: d.personas, pagan: d.pagan, liberados: d.liberados, llegada: String(d.fecha_llegada), salida: d.fecha_salida ? String(d.fecha_salida) : null, acordado: num(d.acordado), pagado: pagadoPor[d.id] ?? 0, notas: d.notas }));
   const bookingSinValor = (bk.data ?? []).filter((r) => num(r.total) <= 0).map((r) => ({ id: r.id, nombre: r.nombre_huesped ?? 'Sin nombre', entrada: String(r.fecha_entrada), salida: String(r.fecha_salida) }));
   // Consumo de huéspedes: NO suma a la caja (ya está en Fudo); sirve para el gasto promedio por persona y noche, desde que se empezó a registrar.
   const consPorRes: Record<string, number> = {};
@@ -97,14 +97,26 @@ Deno.serve(async (req) => {
         const llegada = fechaOk(b.llegada) ? b.llegada : hoy;
         const salida = b.salida ? (fechaOk(b.salida) ? b.salida : 'mal') : null;
         if (salida === 'mal' || (salida && salida < llegada)) return malo(req, 'La fecha de salida no es válida.');
-        const personas = b.personas ? Number(b.personas) : null;
-        if (personas !== null && (!Number.isInteger(personas) || personas < 1 || personas > 2000)) return malo(req, 'Las personas deben ser un número.');
+        const cnt = (v: unknown) => (v === undefined || v === null || v === '' ? null : Number(v));
+        const pagan = cnt(b.pagan), liberados = cnt(b.liberados);
+        let personas = cnt(b.personas);
+        if (personas === null && pagan !== null) personas = pagan + (liberados ?? 0);
+        if ([personas, pagan, liberados].some((n) => n !== null && (!Number.isInteger(n) || n < 0 || n > 2000)) || personas === 0) return malo(req, 'Las cantidades de personas deben ser números.');
         const acordado = b.acordado ? Number(b.acordado) : 0;
         if (!Number.isFinite(acordado) || acordado < 0 || acordado > 1e9) return malo(req, 'El monto acordado no es válido.');
-        const { data, error } = await sb.from('casa_delegaciones').insert({ cliente_id: HOSTAL, nombre, telefono: txt(b.telefono, 40), comuna: txt(b.comuna, 80), tipo: txt(b.tipo, 80), personas, fecha_llegada: llegada, fecha_salida: salida, acordado: Math.round(acordado), notas: txt(b.notas, 400) }).select('id').single();
+        const { data, error } = await sb.from('casa_delegaciones').insert({ cliente_id: HOSTAL, nombre, telefono: txt(b.telefono, 40), comuna: txt(b.comuna, 80), tipo: txt(b.tipo, 80), personas, pagan, liberados, fecha_llegada: llegada, fecha_salida: salida, acordado: Math.round(acordado), notas: txt(b.notas, 400) }).select('id').single();
         if (error || !data) return malo(req, 'No pudimos guardar la delegación.');
         if (Number(b.pagado) > 0) { const e = await pagar(data.id, Number(b.pagado), String(b.medio ?? 'transferencia'), hoy); if (e) return malo(req, e); }
         return json(req, 200, { ok: true });
+      }
+      case 'delegacion_editar': {
+        const cnt = (v: unknown) => (v === undefined || v === null || v === '' ? null : Number(v));
+        const upd: Fila = {};
+        if ('notas' in b) upd.notas = txt(b.notas, 400);
+        for (const k of ['personas', 'pagan', 'liberados']) if (k in b) { const n = cnt(b[k]); if (n !== null && (!Number.isInteger(n) || n < 0 || n > 2000)) return malo(req, 'Las cantidades deben ser números.'); upd[k] = n; }
+        if (!Object.keys(upd).length) return malo(req, 'No hay nada que cambiar.');
+        const { error } = await sb.from('casa_delegaciones').update(upd).eq('cliente_id', HOSTAL).eq('id', Number(b.id));
+        return error ? malo(req, 'No pudimos guardar el cambio.') : json(req, 200, { ok: true });
       }
       case 'delegacion_pago': { const e = await pagar(Number(b.id), Number(b.monto), String(b.medio ?? 'otro'), hoy); return e ? malo(req, e) : json(req, 200, { ok: true }); }
       case 'delegacion_cancelar': { const { error } = await sb.from('casa_delegaciones').update({ estado: 'cancelada' }).eq('cliente_id', HOSTAL).eq('id', Number(b.id)); return error ? malo(req, 'No pudimos cancelar.') : json(req, 200, { ok: true }); }
