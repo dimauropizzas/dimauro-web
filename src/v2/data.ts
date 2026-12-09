@@ -23,6 +23,7 @@ export type ProductType =
   | "hidden";
 
 export type Ingredient = {
+  agotado?: boolean;
   id: string;
   name: string;
   price: number;
@@ -49,6 +50,7 @@ export type ProductOption = {
 };
 
 export type Product = {
+  agotado?: boolean;
   id: string;
   category: CategoryId;
   tags?: string[];

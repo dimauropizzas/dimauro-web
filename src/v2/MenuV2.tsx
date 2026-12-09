@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./MenuV2.css";
 import { categories, ingredients, products } from "./data";
+import { aplicar, leerCarta, normalizar } from "./carta";
 declare global {
   interface Window {
     google: any;
@@ -247,6 +248,18 @@ const autocompleteRef = useRef<any>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [closedModalOpen, setClosedModalOpen] = useState(false);
   const [cartNote, setCartNote] = useState("");
+  // Precios y agotados desde Rayen.
+  const [agotados, setAgotados] = useState<string[]>([]);
+  useEffect(() => {
+    leerCarta().then((carta) => {
+      if (!carta) return;
+      aplicar(products, carta.productos);
+      aplicar(ingredients, carta.ingredientes, ["extra"]);
+      aplicar(burgerOptions, carta.productos, ["hamburguesa", "burger"]);
+      aplicar(beerOptions, carta.productos, ["cerveza"]);
+      setAgotados([...carta.productos, ...carta.ingredientes].filter((e) => !e.disponible).map((e) => normalizar(e.nombre)));
+    });
+  }, []);
 
   const [deliveryType, setDeliveryType] =
     useState<"retiro" | "delivery">("retiro");
@@ -461,6 +474,10 @@ const autocompleteRef = useRef<any>(null);
   }
 
   function addToCart(item: { id: string; name: string; price: number; description?: string }) {
+    if (agotados.includes(normalizar(item.name))) {
+      window.alert(`${item.name} está agotado por hoy.`);
+      return;
+    }
     setCart((prev) => {
       const exists = prev.find(
         (cartItem) => cartItem.id === item.id && cartItem.name === item.name
@@ -1088,6 +1105,7 @@ useEffect(() => {
 
                           <button
                             className="menuv2-button"
+                            disabled={product.agotado}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (opens) {
@@ -1097,7 +1115,7 @@ useEffect(() => {
                               addToCart(product);
                             }}
                           >
-                            {product.type === "selector-custom-pizza" ? "Armar" : "Agregar"}
+                            {product.agotado ? "Agotado" : product.type === "selector-custom-pizza" ? "Armar" : "Agregar"}
                           </button>
                         </div>
                       </article>
@@ -1152,7 +1170,7 @@ useEffect(() => {
 
             {modal.type === "burger" && (
               <div className="menuv2-modal-body">
-                {burgerOptions.map((option) => (
+                {burgerOptions.filter((x: any) => !x.agotado).map((option) => (
                   <button
                     key={option.id}
                     className={selectedBurger === option.id ? "menuv2-option menuv2-option--active" : "menuv2-option"}
@@ -1188,7 +1206,7 @@ useEffect(() => {
 
             {modal.type === "burger-2x" && (
               <div className="menuv2-modal-body">
-                {burgerOptions.map((option) => (
+                {burgerOptions.filter((x: any) => !x.agotado).map((option) => (
                   <div key={option.id} className="menuv2-counter-card">
                     <div className="menuv2-option-top">
                       <strong>{option.name}</strong>
@@ -1389,7 +1407,7 @@ useEffect(() => {
 
             {modal.type === "beer" && (
               <div className="menuv2-modal-body">
-                {beerOptions.map((beer) => (
+                {beerOptions.filter((x: any) => !x.agotado).map((beer) => (
                   <button key={beer.id} className={selectedBeer === beer.id ? "menuv2-option menuv2-option--active" : "menuv2-option"} onClick={() => setSelectedBeer(beer.id as "heineken" | "torobayo" | "calafate")}>
                     <div className="menuv2-option-top">
                       <strong>{beer.name}</strong>
@@ -1435,7 +1453,7 @@ useEffect(() => {
 
                 {showPizzaExtras && (
                   <div className="menuv2-ingredient-list">
-                    {ingredients.map((ingredient) => {
+                    {ingredients.filter((x: any) => !x.agotado).map((ingredient) => {
                       const qty = pizzaExtras.filter((item) => item === ingredient.id).length;
 
                       return (
@@ -1493,7 +1511,7 @@ useEffect(() => {
                 </div>
 
                 <div className="menuv2-ingredient-list">
-                  {ingredients.map((ingredient) => {
+                  {ingredients.filter((x: any) => !x.agotado).map((ingredient) => {
                     const qty = customPizzaExtras.filter((item) => item === ingredient.id).length;
 
                     return (
@@ -1563,7 +1581,7 @@ useEffect(() => {
                 </div>
 
                 <div className="menuv2-ingredient-list">
-                  {promoPizzaIngredients.map((ingredient) => {
+                  {promoPizzaIngredients.filter((x: any) => !x.agotado).map((ingredient) => {
                     const selectedList = promoTab === "pizza1" ? promoPizza1 : promoPizza2;
                     const setter = promoTab === "pizza1" ? setPromoPizza1 : setPromoPizza2;
                     const qty = selectedList.filter((item) => item === ingredient.id).length;
@@ -1639,7 +1657,7 @@ useEffect(() => {
                 </div>
 
                 <div className="menuv2-ingredient-list">
-                  {promoPizzaIngredients.map((ingredient) => {
+                  {promoPizzaIngredients.filter((x: any) => !x.agotado).map((ingredient) => {
                     const selectedList = promoTab === "pizza1" ? promoPizza1 : promoPizza2;
                     const setter = promoTab === "pizza1" ? setPromoPizza1 : setPromoPizza2;
                     const qty = selectedList.filter((item) => item === ingredient.id).length;
