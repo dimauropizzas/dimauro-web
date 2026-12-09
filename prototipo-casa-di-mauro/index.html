@@ -710,6 +710,19 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <div id="gevb"></div>
     <p class="note" id="gevn"></p></div>
   <div class="sbar" id="gbar"></div>
+  <div class="card sec" id="gfood"><h3 data-i18n="g.f.h">¿Solo comidas, sin alojamiento?</h3>
+    <p class="note" data-i18n="g.f.lead">Desayunos, almuerzos y cenas para grupos de 15 a 60 personas.</p>
+    <div class="field"><label for="gfp" data-i18n="g.ppl">Personas del grupo</label><input id="gfp" type="number" inputmode="numeric" min="15" max="60" placeholder="15 - 60"></div>
+    <div class="field"><label for="gfd" data-i18n="g.f.days">Cantidad de días</label><input id="gfd" type="number" inputmode="numeric" min="1" max="14" value="1"></div>
+    <div class="field"><label for="gff" data-i18n="g.f.date">Fecha del primer día</label><input id="gff" type="date"></div>
+    <div id="gfm" style="display:grid;gap:10px;margin:10px 0">
+      <label><input type="checkbox" value="b"> <span data-i18n="g.f.b">Desayuno</span> · $8.000</label>
+      <label><input type="checkbox" value="l"> <span data-i18n="g.f.l">Almuerzo</span> · $15.000</label>
+      <label><input type="checkbox" value="d"> <span data-i18n="g.f.d">Cena</span> · $15.000</label>
+    </div>
+    <p class="note" data-i18n="g.f.pp">Valores por persona y por día.</p>
+    <div id="gft" class="good" aria-live="polite"></div>
+    <a class="btn" id="gfw" href="#" target="_blank" rel="noopener" data-i18n="g.f.wa" hidden>Enviar cotización por WhatsApp</a></div>
   <div class="note" style="margin:6px 0 14px"><a id="gtour" href="#" target="_blank" rel="noopener" data-i18n="g.tour">Cotiza varios grupos por WhatsApp</a><span data-i18n="g.tour.n">. También hacemos cumpleaños, baby shower, matrimonios y eventos corporativos: cuéntanos tu idea por WhatsApp y la conversamos contigo.</span></div>
   <div class="bk"><button class="btn ghost" data-home type="button" data-i18n="back.home">← Volver al inicio</button></div>
 </section>
@@ -1093,6 +1106,16 @@ K('g.selh',`{n}. Tu selección`,`{n}. Your selection`,`{n}. Sua seleção`);
 K('g.day',`Día`,`Day`,`Dia`);K('g.other',`Otra fecha`,`Another date`,`Outra data`);
 K('g.know',`Conoce las experiencias`,`Discover the experiences`,`Conheça as experiências`);
 K('g.know.n',`Eventos de 3 horas, por persona. Toca una para ver el detalle.`,`3-hour events, priced per person. Tap one to see the details.`,`Eventos de 3 horas, por pessoa. Toque em um para ver os detalhes.`);
+K('g.f.h',`¿Solo comidas, sin alojamiento?`,`Meals only, no accommodation?`,`Só refeições, sem hospedagem?`);
+K('g.f.lead',`Desayunos, almuerzos y cenas para grupos de 15 a 60 personas.`,`Breakfasts, lunches and dinners for groups of 15 to 60 people.`,`Café da manhã, almoço e jantar para grupos de 15 a 60 pessoas.`);
+K('g.f.days',`Cantidad de días`,`Number of days`,`Quantidade de dias`);
+K('g.f.date',`Fecha del primer día`,`Date of the first day`,`Data do primeiro dia`);
+K('g.f.b',`Desayuno`,`Breakfast`,`Café da manhã`);K('g.f.l',`Almuerzo`,`Lunch`,`Almoço`);K('g.f.d',`Cena`,`Dinner`,`Jantar`);
+K('g.f.pp',`Valores por persona y por día.`,`Prices per person per day.`,`Valores por pessoa e por dia.`);
+K('g.f.total',`Total estimado`,`Estimated total`,`Total estimado`);
+K('g.f.range',`Indica entre 15 y 60 personas.`,`Enter between 15 and 60 people.`,`Informe entre 15 e 60 pessoas.`);
+K('g.f.wa',`Enviar cotización por WhatsApp`,`Send quote on WhatsApp`,`Enviar orçamento pelo WhatsApp`);
+K('wa.food',`Hola, quiero cotizar comidas para un grupo sin alojamiento: {p} personas, {n} día(s){f}. Incluye: {m}. Total estimado en la web: {t}.`,`Hello, I'd like a meals-only quote for a group: {p} people, {n} day(s){f}. Includes: {m}. Estimated total on the website: {t}.`,`Olá, quero um orçamento só de refeições para um grupo: {p} pessoas, {n} dia(s){f}. Inclui: {m}. Total estimado no site: {t}.`);
 K('g.tour',`Cotiza varios grupos por WhatsApp`,`Quote several groups on WhatsApp`,`Cotize vários grupos pelo WhatsApp`);
 K('g.tour.n',`. También hacemos cumpleaños, baby shower, matrimonios y eventos corporativos: cuéntanos tu idea por WhatsApp y la conversamos contigo.`,`. We also host birthdays, baby showers, weddings and corporate events: tell us your idea on WhatsApp and we'll talk it through with you.`,`. Também fazemos aniversários, chás de bebê, casamentos e eventos corporativos: conte-nos sua ideia pelo WhatsApp e conversamos com você.`);
 K('wa.tour',`Hola, soy tour operador y quiero cotizar varios grupos para el mismo horario. Somos ___ grupos, ___ personas en total.`,`Hello, I'm a tour operator and I'd like a quote for several groups at the same time. We are ___ groups, ___ people in total.`,`Olá, sou operador de turismo e quero cotar vários grupos para o mesmo horário. Somos ___ grupos, ___ pessoas no total.`);
@@ -1862,7 +1885,16 @@ $('gpv').onchange=function(){var v=parseInt(this.value,10);
   if(v>gTope()){G.tp='cap';gTopeDraw();this.value=G.pset?G.p:'';return}
   if(this.value!==''&&!(v>=gMin())){G.tp=G.modo==='exp'?'':'min';gTopeDraw();this.value=G.pset?G.p:'';return}
   if(v>=gMin()){if(G.pset&&G.p===v){this.value=G.p;return}G.p=v;G.pset=true;this.value=G.p;gFix();gcalDraw();gdraw()}};
-function gTour(){$('gtour').href=wa(t('wa.tour'))}
+function gFood(){
+    var p=+$('gfp').value||0,n=Math.min(14,Math.max(1,+$('gfd').value||1)),f=$('gff').value,pr={b:8000,l:15000,d:15000},sel=[],u=0;
+    $('gfm').querySelectorAll('input:checked').forEach(function(e){u+=pr[e.value];sel.push(t('g.f.'+e.value))});
+    var ok=p>=15&&p<=60&&Math.floor(p)===p&&u>0,tot=CLP(p*n*u);
+    $('gft').innerHTML=p&&(p<15||p>60)?t('g.f.range'):ok?t('g.f.total')+': <b>'+tot+'</b>':'';
+    $('gft').hidden=!$('gft').innerHTML;$('gfw').hidden=!ok;
+    if(ok)$('gfw').href=wa(t('wa.food',{p:p,n:n,f:f?' ('+f.split('-').reverse().join('-')+')':'',m:sel.join(', '),t:tot}));
+  }
+  $('gfood').oninput=gFood;
+  function gTour(){$('gtour').href=wa(t('wa.tour'));gFood()}
 $('gday').onchange=function(){G.day=this.value;gdraw()};
 var GCNT={m:5,t:1,r:4};
 function gCap(d){var c=0;ROOMS.forEach(function(r){if((BLOQ[d]||[]).indexOf(r.id)<0)c+=GCNT[r.id]*r.cap});return c}
