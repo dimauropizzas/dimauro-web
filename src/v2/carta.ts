@@ -24,6 +24,18 @@ export function aplicar(locales: Local[], entradas: EntradaCarta[], prefijos: st
   }
 }
 
+// Tarjetas genéricas de la web («Sandwich», «Burger», «Bebidas»): se agotan cuando Rayen tiene apagadas TODAS las opciones.
+export const GRUPOS: Record<string, string[]> = { Burger: ["burger ", "hamburguesa "], Sandwich: ["sandwich "], Bebidas: ["coca-cola", "sprite", "fanta"] };
+
+export function agotarGrupos(locales: Local[], entradas: EntradaCarta[]): void {
+  for (const local of locales) {
+    const inicios = GRUPOS[local.name];
+    if (!inicios) continue;
+    const opciones = entradas.filter((e) => inicios.some((i) => normalizar(e.nombre).startsWith(i.trimEnd())));
+    if (opciones.length) local.agotado = opciones.every((e) => !e.disponible);
+  }
+}
+
 export async function leerCarta(): Promise<CartaRayen | null> {
   try {
     const r = await fetch(URL_CARTA, { signal: AbortSignal.timeout(6000) });

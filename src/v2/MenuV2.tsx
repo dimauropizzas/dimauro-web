@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./MenuV2.css";
 import { categories, ingredients, products } from "./data";
-import { aplicar, leerCarta, normalizar } from "./carta";
+import { agotarGrupos, aplicar, leerCarta, normalizar } from "./carta";
 declare global {
   interface Window {
     google: any;
@@ -254,6 +254,7 @@ const autocompleteRef = useRef<any>(null);
     leerCarta().then((carta) => {
       if (!carta) return;
       aplicar(products, carta.productos);
+      agotarGrupos(products, carta.productos);
       aplicar(ingredients, carta.ingredientes, ["extra"]);
       aplicar(burgerOptions, carta.productos, ["hamburguesa", "burger"]);
       aplicar(beerOptions, carta.productos, ["cerveza"]);
