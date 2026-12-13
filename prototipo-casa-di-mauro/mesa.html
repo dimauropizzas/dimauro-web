@@ -49,6 +49,11 @@ h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 14px}
 .friends-panel a{color:#185245;text-decoration-thickness:1px;text-underline-offset:2px}
 .friends-panel ul{padding-left:19px;margin:5px 0 1px}
 .friends-panel li{padding:3px 0}
+.mesa-wifi{margin:16px 0 0;text-align:left}
+.mesa-wifi .friends-panel{font-size:15px}
+.mesa-wifi b,.mesa-wifi code{font:inherit;font-weight:700}
+.wifi-copy{display:inline-block;border:1px solid #c5af77;border-radius:9px;background:#fff;color:#10382c;padding:8px 10px;cursor:pointer;font:inherit}
+.mesa-wifi [hidden]{display:none}
 footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic 18px Georgia,serif;color:#634d25}
 </style>
 </head>
@@ -71,6 +76,22 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
     </button>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
+
+  <details class="friends mesa-wifi" id="wifi-mesa" hidden>
+    <summary class="secondary-link">
+      <svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 9a14 14 0 0 1 18 0M6 12a9.4 9.4 0 0 1 12 0m-9 3a4.7 4.7 0 0 1 6 0"/><circle cx="12" cy="18" r=".75" fill="currentColor" stroke="none"/></svg>
+      <span>Wi-Fi del restaurante</span><span class="disclose" aria-hidden="true">+</span>
+    </summary>
+    <div class="friends-panel">
+      <div id="wifi-datos" hidden>
+        <p><strong>Red:</strong> <b id="wifi-red"></b></p>
+        <p><strong>Clave:</strong> <code id="wifi-clave"></code></p>
+        <button class="wifi-copy" id="wifi-copiar" type="button" hidden>Copiar clave</button>
+      </div>
+      <p id="wifi-estado" role="status" aria-live="polite"></p>
+      <button class="wifi-copy" id="wifi-reintentar" type="button" hidden>Volver a intentar</button>
+    </div>
+  </details>
 
   <nav class="discover" aria-labelledby="discover-heading">
     <h2 id="discover-heading">Licán Ray, tu punto de partida</h2>
@@ -176,11 +197,40 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
     if (activo && !timer) timer = setInterval(consultar, 6000);
     if (!activo && timer) { clearInterval(timer); timer = null; }
   }
+  var wifi = $('wifi-mesa'), wifiCargando = false, wifiLista = false;
+  function cargarWifi() {
+    if (!valida || wifiCargando || wifiLista) return;
+    wifiCargando = true;
+    $('wifi-reintentar').hidden = true;
+    $('wifi-estado').textContent = 'Cargando Wi-Fi…';
+    fetch(API + '?mesa=' + n + '&k=' + k + '&vista=wifi', {cache:'no-store', referrerPolicy:'no-referrer'})
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) {
+        if (!j.ok || !j.red || !j.clave) throw new Error();
+        $('wifi-red').textContent = j.red;
+        $('wifi-clave').textContent = j.clave;
+        $('wifi-datos').hidden = false;
+        $('wifi-copiar').hidden = !navigator.clipboard;
+        $('wifi-estado').textContent = '';
+        wifiLista = true;
+      }).catch(function () {
+        $('wifi-estado').textContent = 'No pudimos cargar el Wi-Fi. Puedes consultarlo con nuestro equipo.';
+        $('wifi-reintentar').hidden = false;
+      }).finally(function () { wifiCargando = false; });
+  }
+  wifi.addEventListener('toggle', function () { if (wifi.open) cargarWifi(); });
+  $('wifi-reintentar').addEventListener('click', cargarWifi);
+  $('wifi-copiar').addEventListener('click', function () {
+    if (!wifiLista || !navigator.clipboard) return;
+    navigator.clipboard.writeText($('wifi-clave').textContent).then(function () {
+      $('wifi-estado').textContent = 'Clave copiada.';
+    }).catch(function () { $('wifi-estado').textContent = 'Mantén pulsada la clave para copiarla.'; });
+  });
   function consultar() {
     if (!formato || document.hidden) return;
     fetch(API + '?mesa=' + n + '&k=' + k, { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (x) {
-        if (x.d && x.d.ok) { valida = true; sector = x.d.sector || ''; titulo(); aplicar(x.d.llamados); }
+        if (x.d && x.d.ok) { valida = true; sector = x.d.sector || ''; wifi.hidden = false; titulo(); aplicar(x.d.llamados); }
         else if (!valida) { formato = false; titulo(); msg('info', 'Escanea nuevamente el código QR de tu mesa. Mientras tanto puedes revisar nuestra carta.'); }
       }).catch(function () { if (!valida) msg('info', 'No pudimos verificar tu mesa. Revisa tu conexión o avisa a nuestro equipo.'); });
   }
