@@ -560,6 +560,19 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
 
 .tema-estadia{padding:clamp(17px,4.5vw,32px)}.tema-intro{max-width:690px}.tema-intro h2{margin:6px 0 10px}.tema-kicker{color:var(--green2);font-weight:750;letter-spacing:.035em;font-size:.92rem}.tema-lead{line-height:1.6}.tema-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}.tema-grid article{padding:13px 14px;background:#f6f0e2;border:1px solid #e2d8c1;border-radius:12px;overflow-wrap:anywhere}.tema-grid h3{font-size:1.1rem;margin-bottom:4px}.tema-grid p,.tema-note{font-size:.91rem;color:#394d41;line-height:1.45}.tema-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.tema-actions .btn{white-space:normal;text-align:center}#v-alojamiento .tabs{flex-wrap:wrap}#v-alojamiento .tab[data-tab="experiencias"]{white-space:normal}
 @media(max-width:420px){.tema-grid{grid-template-columns:1fr}.tema-actions .btn{flex:1 1 220px}}
+/* Aviso discreto de agenda en los selectores de estadía. */
+.stay-events{margin-top:12px;padding:11px 13px;border:1px solid #8c672e76;border-inline-start:3px solid #bc8b37;border-radius:10px;background:#2a2112;color:#fff4db;line-height:1.42;font-size:.84rem}
+.stay-events[hidden]{display:none!important}
+.stay-events p{margin:0;font-size:inherit;color:inherit}
+.stay-events .stay-events-label{color:#f4cf83;font-weight:700;margin-bottom:5px}
+.stay-events ul{margin:0;padding:0;list-style:none}
+.stay-events li+li{border-top:1px solid #b58c5152;padding-top:8px;margin-top:8px}
+.stay-events .stay-event-name{display:block;font-size:.94rem;color:#fff4db}
+.stay-events .stay-event-date{color:#f5d9a4}
+.stay-events .stay-event-detail{margin-top:3px}
+.stay-event-links{display:flex;flex-wrap:wrap;gap:4px 13px;margin-top:4px}
+.stay-event-links a{color:#ffdc94;text-decoration:underline;text-underline-offset:2px}
+.stay-event-links a:focus-visible{outline:2px solid #ffdc94;outline-offset:2px}
 </style>
 
 <div class="wrap">
@@ -594,6 +607,7 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
       <div class="field"><label for="hpp" data-i18n="f.pp">Personas</label><select id="hpp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
       <button type="button" class="btn" id="hgo" data-i18n="home.go">Ver disponibilidad</button>
     </div>
+    <div class="stay-events" id="agenda-home" role="status" aria-atomic="true" hidden></div>
     <a class="rl" href="#escapadas" data-i18n="home.esc">Ver escapadas de Navidad y Año Nuevo ›</a>
   </div>
 
@@ -615,6 +629,7 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
       <div class="field"><label for="co" data-i18n="f.out">Salida</label><input id="co" type="date" min="2026-12-03" max="2027-04-01" value="2026-12-06"></div>
       <div class="field"><label for="pp" data-i18n="f.pp">Personas</label><select id="pp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
     </div>
+    <div class="stay-events" id="agenda-alojamiento" role="status" aria-atomic="true" hidden></div>
     <div id="alert" style="margin-top:10px"></div>
   </div>
   <div class="rooms" id="rooms"></div>
@@ -1970,6 +1985,69 @@ function route(){
 window.addEventListener('hashchange',function(){route();setTimeout(syncBar,0)});
 $('back').onclick=function(){location.hash='#inicio'};
 document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){location.hash='#inicio'}});
+/* Agenda verificada de Licán Ray: fechas de calendario y caducidad en hora de Chile continental.
+   Para incorporar un evento: añadir una ficha confirmada con enlace público HTTPS y textos en es/en/pt.
+   fin excluye el día de salida del evento; vence es la última hora local para mostrarlo. */
+var AGENDA_ESTADIA=[
+  {id:'geminidas-2026',inicio:'2026-12-13',fin:'2026-12-14',vence:'2026-12-14T06:00',fuente:'https://www.nasa.gov/blogs/watch-the-skies/2026/12/08/dark-skies-dazzling-streaks-your-guide-to-the-2026-geminids/',texto:{
+    es:['Lluvia de meteoros Gemínidas','Noche del domingo 13 a la madrugada del lunes 14 de diciembre de 2026 · Cielo de Licán Ray','Si el cielo está despejado, busca un lugar oscuro y seguro, con vista amplia al norte. En el sur se ven menos meteoros y las nubes pueden impedir la observación.','Información de NASA'],
+    en:['Geminid meteor shower','Night of Sunday, Dec 13 through early Monday, Dec 14, 2026 · Skies over Licán Ray','If skies are clear, find a safe, dark spot with an open view to the north. Fewer meteors are visible in the Southern Hemisphere, and clouds can block the view.','NASA information'],
+    pt:['Chuva de meteoros Gemínidas','Noite de domingo, 13, até a madrugada de segunda, 14 de dezembro de 2026 · Céu de Licán Ray','Se o céu estiver limpo, procure um local escuro e seguro com vista aberta para o norte. No Hemisfério Sul aparecem menos meteoros, e as nuvens podem impedir a observação.','Informações da NASA']
+  }},
+  {id:'asado-2027',inicio:'2027-01-09',fin:'2027-01-10',vence:'2027-01-10T00:00',fuente:'https://www.camaraturismolicanray.cl/#evento-publico',texto:{
+    es:['Asado de Cordero','Sábado 9 de enero de 2027 · General Urrutia, Licán Ray','Una jornada gastronómica en torno al cordero al palo. Consulta la programación con la organización antes de ir.','Cámara de Turismo de Licán Ray'],
+    en:['Asado de Cordero (lamb roast)','Saturday, Jan 9, 2027 · General Urrutia, Licán Ray','A local food event celebrating spit-roasted lamb. Check the programme with the organisers before you go.','Licán Ray Tourism Chamber'],
+    pt:['Asado de Cordero (assado de cordeiro)','Sábado, 9 de janeiro de 2027 · General Urrutia, Licán Ray','Um evento gastronômico dedicado ao cordeiro assado no espeto. Consulte a programação com a organização antes de ir.','Câmara de Turismo de Licán Ray']
+  }},
+  {id:'eclipse-2027',inicio:'2027-02-06',fin:'2027-02-07',vence:'2027-02-06T14:00',fuente:'https://www.timeanddate.com/eclipse/in/chile/villarrica?iso=20270206',seguridad:'https://science.nasa.gov/eclipses/safety/',texto:{
+    es:['Eclipse solar parcial','Sábado 6 de febrero de 2027, cerca del mediodía · Zona de Licán Ray y Villarrica','En esta zona el eclipse será parcial, no anular. La visibilidad depende de las nubes. No mires el Sol sin un visor solar certificado ISO 12312-2; los lentes de sol comunes no protegen.','Circunstancias locales','Observación segura (NASA)'],
+    en:['Partial solar eclipse','Saturday, Feb 6, 2027, around noon · Licán Ray and Villarrica area','The eclipse is partial, not annular, in this area. Visibility depends on cloud cover. Never look at the Sun without an ISO 12312-2 certified solar viewer; regular sunglasses are not safe.','Local eclipse information','Safe viewing (NASA)'],
+    pt:['Eclipse solar parcial','Sábado, 6 de fevereiro de 2027, perto do meio-dia · Região de Licán Ray e Villarrica','Nesta região, o eclipse será parcial, não anular. A visibilidade depende das nuvens. Não olhe para o Sol sem proteção solar certificada ISO 12312-2; óculos escuros comuns não protegem.','Informações locais do eclipse','Observação segura (NASA)']
+  }}
+];
+var AGENDA_RELOJ=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function agendaHoraChile(fecha){
+  var p={};
+  AGENDA_RELOJ.formatToParts(fecha).forEach(function(x){p[x.type]=x.value});
+  return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
+}
+function agendaCoincidencias(llegada,salida,ahora){
+  var iso=/^\d{4}-\d{2}-\d{2}$/;
+  if(!iso.test(llegada)||!iso.test(salida)||llegada>=salida)return [];
+  return AGENDA_ESTADIA.filter(function(e){return ahora<e.vence&&llegada<e.fin&&salida>e.inicio});
+}
+function agendaTexto(el,tipo,clase,x){
+  var n=document.createElement(tipo);if(clase)n.className=clase;n.textContent=x;el.appendChild(n);return n;
+}
+function agendaEnlace(fila,etiqueta,url){
+  try{var destino=new URL(url);if(destino.protocol!=='https:')return;}
+  catch(e){return;}
+  var a=agendaTexto(fila,'a',null,etiqueta);
+  a.href=destino.href;a.target='_blank';a.rel='noopener noreferrer';
+}
+function agendaDibujar(){
+  var ahora=agendaHoraChile(new Date());
+  var tit={es:'Coincide con tus fechas',en:'Happening during your dates',pt:'Acontece nas suas datas'};
+  [['agenda-home','hci','hco'],['agenda-alojamiento','ci','co']].forEach(function(ids){
+    var el=$(ids[0]),lista=agendaCoincidencias($(ids[1]).value,$(ids[2]).value,ahora);
+    var llave=LANG+':'+lista.map(function(e){return e.id}).join(',');
+    if(el.dataset.estado===llave)return;
+    el.dataset.estado=llave;el.replaceChildren();el.hidden=!lista.length;
+    if(!lista.length)return;
+    agendaTexto(el,'p','stay-events-label',tit[LANG]||tit.es);
+    var ul=document.createElement('ul');el.appendChild(ul);
+    lista.forEach(function(e){
+      var li=document.createElement('li');ul.appendChild(li);var x=e.texto[LANG]||e.texto.es;
+      agendaTexto(li,'strong','stay-event-name',x[0]);
+      agendaTexto(li,'p','stay-event-date',x[1]);
+      agendaTexto(li,'p','stay-event-detail',x[2]);
+      var fila=document.createElement('div');fila.className='stay-event-links';li.appendChild(fila);
+      agendaEnlace(fila,x[3],e.fuente);
+      if(e.seguridad)agendaEnlace(fila,x[4],e.seguridad);
+    });
+  });
+}
+
 /* Fechas por defecto al día: hoy (hora de Chile) y +2 noches; nunca fechas pasadas */
 var HOYCL=(function(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago'}).format(new Date())}catch(e){return ISO(new Date())}})();
 ['hci','ci'].forEach(function(i){var a=$(i),b=$(i==='ci'?'co':'hco');if(!a||!b)return;var d=HOYCL>'2026-12-04'?HOYCL:'2026-12-04';a.min=HOYCL;a.value=d;b.min=ISO(new Date(FEC(d).getTime()+864e5));b.value=ISO(new Date(FEC(d).getTime()+2*864e5))});
@@ -2017,7 +2095,12 @@ $('hgo').onclick=function(){
   if(!ci)return;
   if(!co||co<=ci)co=ISO(new Date(FEC(ci).getTime()+864e5));
   $('ci').value=ci;$('co').value=co;$('pp').value=$('hpp').value;
-  setTab('alojamiento','noches');location.hash='#alojamiento';renderRooms()};
+  setTab('alojamiento','noches');location.hash='#alojamiento';renderRooms();agendaDibujar()};
+['hci','hco','ci','co'].forEach(function(i){$(i).addEventListener('change',agendaDibujar);});
+window.addEventListener('focus',agendaDibujar);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)agendaDibujar()});
+setInterval(agendaDibujar,60000);
+agendaDibujar();
 hero();heroPz();setInterval(heroPz,1000);setInterval(hero,1000);
 
 /* Rayén: asistente conversacional REAL. Conversa con el motor de Atiende; el negocio y su conocimiento los resuelve el servidor a partir de la credencial publicable del chat (CDM_CONFIG.chatKey), que solo sirve para conversar. */
@@ -2087,7 +2170,7 @@ function rerenderRooms(){
 function renderAll(){
   var mo=!$('modal').hidden,vals={};
   if(mo)$('mbox').querySelectorAll('input[id]').forEach(function(e){vals[e.id]=e.value});
-  toolsSync();headLang();applyStatic();
+  toolsSync();headLang();applyStatic();agendaDibujar();
   hero();heroPz();popTexts();chatDraw();expsDraw();gTour();
   gTexts();gTopeDraw();gcalDraw();gdraw();
   if(ESK&&!$('epanel').hidden)escFill(ESK);
