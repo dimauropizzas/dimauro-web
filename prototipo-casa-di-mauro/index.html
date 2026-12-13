@@ -557,6 +557,9 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
 .chat .cf button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--green);color:#f6f0e1;font-size:18px;cursor:pointer}
 .chat .cf button:disabled,.chat .cf input:disabled{opacity:.6;cursor:default}
 @media(max-height:640px){.chat .m{max-height:170px}}
+
+.tema-estadia{padding:clamp(17px,4.5vw,32px)}.tema-intro{max-width:690px}.tema-intro h2{margin:6px 0 10px}.tema-kicker{color:var(--green2);font-weight:750;letter-spacing:.035em;font-size:.92rem}.tema-lead{line-height:1.6}.tema-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}.tema-grid article{padding:13px 14px;background:#f6f0e2;border:1px solid #e2d8c1;border-radius:12px;overflow-wrap:anywhere}.tema-grid h3{font-size:1.1rem;margin-bottom:4px}.tema-grid p,.tema-note{font-size:.91rem;color:#394d41;line-height:1.45}.tema-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.tema-actions .btn{white-space:normal;text-align:center}#v-alojamiento .tabs{flex-wrap:wrap}#v-alojamiento .tab[data-tab="experiencias"]{white-space:normal}
+@media(max-width:420px){.tema-grid{grid-template-columns:1fr}.tema-actions .btn{flex:1 1 220px}}
 </style>
 
 <div class="wrap">
@@ -604,7 +607,7 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
 </section>
 
 <section class="view" id="v-alojamiento">
-  <div class="tabs" role="tablist"><button class="tab on" data-view="alojamiento" data-tab="noches" type="button" data-i18n="tab.rooms">Habitaciones</button><button class="tab" data-view="alojamiento" data-tab="esc" type="button" data-i18n="tab.esc">Escapadas</button></div>
+  <div class="tabs" role="tablist"><button class="tab on" data-view="alojamiento" data-tab="noches" type="button" data-i18n="tab.rooms">Habitaciones</button><button class="tab" data-view="alojamiento" data-tab="esc" type="button" data-i18n="tab.esc">Escapadas</button><button class="tab" data-view="alojamiento" data-tab="experiencias" type="button" data-i18n="tab.tema">Experiencias para grupos</button></div>
   <div class="pt on" id="pt-alojamiento-noches">
   <div class="card sec">
     <div class="row">
@@ -676,6 +679,14 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <button class="et" data-k="rom" type="button" style="--img:url(img/hab-matrimonial.jpg)"><b data-i18n="esc.rom">Escapada romántica</b></button>
     <button class="et" data-k="adv" type="button" disabled aria-disabled="true" style="--img:url(img/esc-aventura.webp)"><b data-i18n="esc.adv">Escapada aventura</b><span class="soon-t" data-i18n="soon">Pronto</span></button>
   </div>
+  </div>
+  <div class="pt" id="pt-alojamiento-experiencias">
+    <section class="tema-estadia card sec" aria-labelledby="tema-titulo">
+      <div class="tema-intro"><p class="tema-kicker" data-i18n="tema.sub">Estadías para grupos con intereses en común</p><h2 id="tema-titulo" data-i18n="tema.t">Licán Ray, tu punto de partida</h2><p class="tema-lead" data-i18n="tema.intro">Descansen en Casa Di Mauro y empiecen cada día con un desayuno sureño. Salgan a recorrer los alrededores con la opción de llevar un box lunch y, al volver, disfruten una cena o una de nuestras pizzas en el restaurante.</p></div>
+      <div class="tema-grid"><article><h3 data-i18n="tema.pesca">Pesca recreativa</h3><p data-i18n="tema.pesca.p">Salidas a lagos y ríos con prestadores locales, según la temporada y la experiencia del grupo.</p></article><article><h3 data-i18n="tema.foto">Fotografía</h3><p data-i18n="tema.foto.p">Amaneceres en el Calafquén, miradores y recorridos para aprovechar la mejor luz del día.</p></article><article><h3 data-i18n="tema.mujeres">Escapadas entre mujeres</h3><p data-i18n="tema.mujeres.p">Unos días entre amigas, con paseos a su ritmo y tiempo para compartir en la mesa.</p></article><article><h3 data-i18n="tema.bienestar">Bienestar</h3><p data-i18n="tema.bienestar.p">Termas, caminatas tranquilas y tiempo para descansar, según lo que busque el grupo.</p></article></div>
+      <p class="tema-note" data-i18n="tema.pie">Coordinamos las actividades con Amigos de la casa según disponibilidad. Les confirmamos qué incluye su estadía antes de reservar.</p>
+      <div class="tema-actions"><a class="btn" data-i18n="tema.cta" data-i18n-attr="href:tema.wa.url" href="https://wa.me/56956154280?text=Hola%2C%20me%20gustar%C3%ADa%20cotizar%20una%20estad%C3%ADa%20tem%C3%A1tica%20para%20mi%20grupo%20en%20Casa%20Di%20Mauro." target="_blank" rel="noopener noreferrer">Cotizar mi estadía en grupo</a><a class="btn ghost" data-i18n="tema.guia" href="https://huesped.dimauro.cl/?seccion=panoramas" target="_blank" rel="noopener noreferrer">Ver panoramas y cómo llegar</a></div>
+    </section>
   </div>
   <div class="bk"><button class="btn ghost" data-home type="button" data-i18n="back.home">← Volver al inicio</button></div>
 </section>
@@ -830,6 +841,22 @@ K('atx.l3',`App del equipo: llamados de mesa por QR y agenda del día`,`Team app
 K('atx.l4',`Panel de gestión para el dueño: reservas, pagos y cupos`,`Owner dashboard: bookings, payments and availability`,`Painel de gestão para o dono: reservas, pagamentos e vagas`);
 K('atx.cta',`Conocer Atiende`,`Meet Atiende`,`Conheça a Atiende`);
 K('tile.at.s',`Soluciones tecnológicas con IA para el turismo`,`AI-powered technology solutions for tourism`,`Soluções tecnológicas com IA para o turismo`);
+K("tab.tema","Experiencias para grupos","Group experiences","Experiências para grupos");
+K("tema.t","Licán Ray, tu punto de partida","Licán Ray, your base for exploring","Licán Ray, seu ponto de partida");
+K("tema.sub","Estadías para grupos con intereses en común","Stays for groups with shared interests","Estadias para grupos com interesses em comum");
+K("tema.intro","Descansen en Casa Di Mauro y empiecen cada día con un desayuno sureño. Salgan a recorrer los alrededores con la opción de llevar un box lunch y, al volver, disfruten una cena o una de nuestras pizzas en el restaurante.","Unwind at Casa Di Mauro and start each day with a Southern Chilean breakfast. Explore the area with an optional packed lunch, then come back for dinner or one of our pizzas at the restaurant.","Descansem na Casa Di Mauro e comecem o dia com um café da manhã típico do sul do Chile. Explorem a região com a opção de levar um lanche para o almoço e, na volta, aproveitem um jantar ou uma de nossas pizzas no restaurante.");
+K("tema.pesca","Pesca recreativa","Recreational fishing","Pesca esportiva");
+K("tema.pesca.p","Salidas a lagos y ríos con prestadores locales, según la temporada y la experiencia del grupo.","Trips to local lakes and rivers with local providers, depending on the season and your group's experience.","Passeios a lagos e rios com prestadores locais, conforme a temporada e a experiência do grupo.");
+K("tema.foto","Fotografía","Photography","Fotografia");
+K("tema.foto.p","Amaneceres en el Calafquén, miradores y recorridos para aprovechar la mejor luz del día.","Sunrise on Lake Calafquén, viewpoints and outings planned around the best light.","Amanhecer no lago Calafquén, mirantes e passeios para aproveitar a melhor luz do dia.");
+K("tema.mujeres","Escapadas entre mujeres","Getaways for women","Viagens entre mulheres");
+K("tema.mujeres.p","Unos días entre amigas, con paseos a su ritmo y tiempo para compartir en la mesa.","A few days with friends, with outings at your pace and time together around the table.","Alguns dias entre amigas, com passeios no ritmo de vocês e tempo para conversar à mesa.");
+K("tema.bienestar","Bienestar","Wellness","Bem-estar");
+K("tema.bienestar.p","Termas, caminatas tranquilas y tiempo para descansar, según lo que busque el grupo.","Hot springs, gentle walks and time to rest, depending on what your group is looking for.","Termas, caminhadas tranquilas e tempo para descansar, de acordo com o que o grupo procura.");
+K("tema.pie","Coordinamos las actividades con Amigos de la casa según disponibilidad. Les confirmamos qué incluye su estadía antes de reservar.","We coordinate activities with our local partners, subject to availability. We'll confirm what's included before you book.","Coordenamos as atividades com nossos parceiros locais, conforme a disponibilidade. Confirmamos o que está incluído antes da reserva.");
+K("tema.guia","Ver panoramas y cómo llegar","Explore places and directions","Ver passeios e como chegar");
+K("tema.cta","Cotizar mi estadía en grupo","Get a group stay quote","Pedir orçamento para o grupo");
+K("tema.wa.url","https://wa.me/56956154280?text=Hola%2C%20me%20gustar%C3%ADa%20cotizar%20una%20estad%C3%ADa%20tem%C3%A1tica%20para%20mi%20grupo%20en%20Casa%20Di%20Mauro.","https://wa.me/56956154280?text=Hello%2C%20I'd%20like%20a%20quote%20for%20a%20group%20stay%20at%20Casa%20Di%20Mauro.","https://wa.me/56956154280?text=Ol%C3%A1%2C%20gostaria%20de%20um%20or%C3%A7amento%20para%20uma%20estadia%20em%20grupo%20na%20Casa%20Di%20Mauro.");
 K('tab.rooms',`Habitaciones`,`Rooms`,`Quartos`);
 K('tab.esc',`Escapadas`,`Getaways`,`Escapadas`);
 /* ---- Políticas (revisión legal pendiente) ---- */
@@ -1921,7 +1948,7 @@ function renderPriv(){var d=PRIV[LANG]||PRIV.es,e=document.getElementById('privb
 var PRIVL={es:'Privacidad',en:'Privacy',pt:'Privacidade'};
 document.addEventListener('cdm:lang',renderPriv);
 var VISTAS=['inicio','alojamiento','grupos','pizzeria','privacidad'];
-var ALIAS={escapadas:['alojamiento','esc'],empresas:['grupos','emp'],delivery:['pizzeria',null]};
+var ALIAS={experiencias:['alojamiento','experiencias'],escapadas:['alojamiento','esc'],empresas:['grupos','emp'],delivery:['pizzeria',null]};
 function setTab(v,tb){
   setTimeout(syncBar,0);
   if(v==='alojamiento'&&tb==='esc'&&$('epanel')){$('epanel').hidden=true;$('rpanel').hidden=true;$('apanel').hidden=true;$('etiles').hidden=false}
