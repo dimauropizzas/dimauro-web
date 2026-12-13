@@ -1,6 +1,6 @@
 // CASA DI MAURO — GESTIÓN DE MESAS · API (Supabase Edge Function `cdm-mesas`)
 // Sistema independiente de Atiende/Rayen: sin IA, sin conversación. Solo llamados de mesa ↔ equipo.
-// - Público (cliente, QR): GET ?mesa=05 · POST {accion:'atencion'|'cuenta', mesa}. Sin credenciales en el navegador.
+// - Público (cliente, QR): GET ?mesa=05&k=<clave> · POST {accion:'atencion'|'cuenta', mesa, k}. Sin credenciales en el navegador.
 // - Equipo (PWA): POST con Authorization: Bearer <sesión del equipo>. Acceso por lista cdm_equipo (correo habilitado).
 // - Programador: POST ?op=tick con cabecera x-cdm-tick (cada 10 s por pg_cron): reavisos y limpieza.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -122,6 +122,17 @@ async function cliente(req: Request, url: URL): Promise<Response> {
     const mesa = url.searchParams.get('mesa') ?? '';
     const r = await resolverMesa(mesa, url.searchParams.get('k') ?? '');
     if (!r) return await claveInvalida(req, ip);
+    if (url.searchParams.get('vista') === 'wifi') {
+      const { data: entrada, error: wifiError } = await sb.from('cdm_secretos').select('valor').eq('clave', 'wifi_restaurante').maybeSingle();
+      if (wifiError || !entrada?.valor) return json(req, 503, { ok: false, codigo: 'wifi_no_disponible' });
+      try {
+        const wifi = JSON.parse(entrada.valor);
+        if (typeof wifi.red !== 'string' || !wifi.red || typeof wifi.clave !== 'string' || !wifi.clave) return json(req, 503, { ok: false, codigo: 'wifi_no_disponible' });
+        return json(req, 200, { ok: true, red: wifi.red, clave: wifi.clave });
+      } catch {
+        return json(req, 503, { ok: false, codigo: 'wifi_no_disponible' });
+      }
+    }
     const { data, error } = await sb.rpc('sala_cliente_resolver', { p_token: r.token });
     if (error || !data?.ok) return json(req, 502, { ok: false, codigo: 'no_disponible' });
     return json(req, 200, { ok: true, mesa, sector: r.sector, llamados: data.llamados ?? [] });
