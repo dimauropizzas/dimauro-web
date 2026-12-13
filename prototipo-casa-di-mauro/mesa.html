@@ -35,6 +35,20 @@ h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 14px}
 .secondary-link:focus-visible{outline:2px solid #10382c;outline-offset:3px}
 .secondary-link .pic{width:25px;height:25px;flex:none;display:block}
 .secondary-link .atiende-mark{border-radius:50%;object-fit:contain}
+.friends{min-width:0}
+.friends summary{cursor:pointer;list-style:none}
+.friends summary::-webkit-details-marker{display:none}
+.friends .pic{color:#705519}
+.friends .disclose{margin-left:auto;color:#705519;font-size:22px;line-height:1;font-weight:500}
+.friends[open] .disclose{transform:rotate(45deg)}
+.friends-panel{margin:7px 0 0;padding:13px;border:1px solid #c5af77;border-radius:12px;background:#fffaf0;color:#10382c;font-size:14px}
+.friends-panel p{margin:0 0 10px}
+.friends-panel > p:last-child{margin:0}
+.friends-panel article{border-top:1px solid #e8ddc4;padding:10px 0}
+.friends-panel article p{margin:3px 0}
+.friends-panel a{color:#185245;text-decoration-thickness:1px;text-underline-offset:2px}
+.friends-panel ul{padding-left:19px;margin:5px 0 1px}
+.friends-panel li{padding:3px 0}
 footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic 18px Georgia,serif;color:#634d25}
 </style>
 </head>
@@ -65,6 +79,37 @@ footer{border-top:1px solid #c5af77;margin-top:26px;padding-top:18px;font:italic
         <img class="pic atiende-mark" src="/img/atiende.png" alt="" width="25" height="25">
         <span>Panoramas con Rayén</span>
       </a>
+      <details class="friends">
+        <summary class="secondary-link">
+          <svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M17 4.2a3 3 0 0 1 0 5.6M21 20v-2a4 4 0 0 0-3-3.9"/></svg>
+          <span>Amigos de la Casa</span><span class="disclose" aria-hidden="true">+</span>
+        </summary>
+        <div class="friends-panel">
+          <p>Conoce los panoramas y emprendimientos que recomendamos en Licán Ray y sus alrededores.</p>
+          <article>
+            <strong>Patagonia Andina · Termas Coñaripe</strong>
+            <p>Un paseo para disfrutar las piscinas termales. El 20 % de descuento en la entrada a las piscinas del convenio es para huéspedes de Casa Di Mauro.</p>
+            <a href="https://www.termasconaripe.cl/" rel="noreferrer" target="_blank">Conoce las termas</a>
+          </article>
+          <article>
+            <strong>Vivero Brotes del Huerto</strong>
+            <p>Arbustos, flores y plantas de colección. El 10 % de descuento es para huéspedes de Casa Di Mauro.</p>
+            <a href="https://www.instagram.com/brotesdelhuerto_/" rel="noreferrer" target="_blank">Conoce el vivero</a>
+          </article>
+          <article>
+            <strong>Más amigos de la casa</strong>
+            <ul>
+              <li>Canopy Licán Ray y Paintball Xtremo</li>
+              <li>Buceo con Otra Atmósfera</li>
+              <li>Kayak, paddle y lancha con Turismo Eluney</li>
+              <li>Parapente y Terapias</li>
+              <li>Montaña con Lican Rider</li>
+              <li>Cervecería Lafken</li>
+            </ul>
+          </article>
+          <p>Si estás comiendo con nosotros, puedes preguntarle al equipo qué beneficios aplican a tu visita.</p>
+        </div>
+      </details>
       <a class="secondary-link" href="https://www.instagram.com/casadimaurolicanray" rel="noreferrer">
         <svg class="pic" viewBox="0 0 24 24" fill="none" stroke="url(#mesa-instagram-grad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><defs><linearGradient id="mesa-instagram-grad" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#c75827"/><stop offset=".48" stop-color="#bd245f"/><stop offset="1" stop-color="#7640a3"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
         <span>Síguenos en Instagram</span>
