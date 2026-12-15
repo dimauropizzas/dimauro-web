@@ -602,8 +602,8 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <h2 data-i18n="home.h">Reserva tu alojamiento</h2>
     <p data-i18n="home.p">Habitaciones con baño privado y desayuno sureño incluido, a pasos del lago.</p>
     <div class="rrow">
-      <div class="field"><label for="hci" data-i18n="f.in">Llegada</label><input id="hci" type="date" min="2026-12-02" max="2027-03-31" value="2026-12-04"></div>
-      <div class="field"><label for="hco" data-i18n="f.out">Salida</label><input id="hco" type="date" min="2026-12-03" max="2027-04-01" value="2026-12-06"></div>
+      <div class="field"><label for="hci" data-i18n="f.in">Llegada</label><input id="hci" type="date" min="2026-12-02" max="2027-12-31" value="2026-12-04"></div>
+      <div class="field"><label for="hco" data-i18n="f.out">Salida</label><input id="hco" type="date" min="2026-12-03" max="2028-01-01" value="2026-12-06"></div>
       <div class="field"><label for="hpp" data-i18n="f.pp">Personas</label><select id="hpp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
       <button type="button" class="btn" id="hgo" data-i18n="home.go">Ver disponibilidad</button>
     </div>
@@ -625,8 +625,8 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
   <div class="pt on" id="pt-alojamiento-noches">
   <div class="card sec">
     <div class="row">
-      <div class="field"><label for="ci" data-i18n="f.in">Llegada</label><input id="ci" type="date" min="2026-12-02" max="2027-03-31" value="2026-12-04"></div>
-      <div class="field"><label for="co" data-i18n="f.out">Salida</label><input id="co" type="date" min="2026-12-03" max="2027-04-01" value="2026-12-06"></div>
+      <div class="field"><label for="ci" data-i18n="f.in">Llegada</label><input id="ci" type="date" min="2026-12-02" max="2027-12-31" value="2026-12-04"></div>
+      <div class="field"><label for="co" data-i18n="f.out">Salida</label><input id="co" type="date" min="2026-12-03" max="2028-01-01" value="2026-12-06"></div>
       <div class="field"><label for="pp" data-i18n="f.pp">Personas</label><select id="pp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
     </div>
     <div class="stay-events" id="agenda-alojamiento" role="status" aria-atomic="true" hidden></div>
@@ -959,8 +959,8 @@ K('pack.ny.name',`Escapada Año Nuevo`,`New Year Getaway`,`Escapada de Ano Novo`
 K('pack.nav.sub',`4 noches · 23 al 27 de dic`,`4 nights · Dec 23–27`,`4 noites · 23 a 27 de dez`);
 K('pack.ny.sub',`4 noches · 30 dic al 3 ene`,`4 nights · Dec 30 – Jan 3`,`4 noites · 30 dez a 3 jan`);
 K('al.pick',`Elige una llegada y una salida posterior.`,`Choose a check-in date and a later check-out date.`,`Escolha uma chegada e uma saída posterior.`);
-K('al.nofare',`Esas fechas aún no tienen tarifa. Abrimos el 2 de diciembre de 2026 y la tarifa llega al 31 de marzo de 2027.`,`Those dates don't have rates yet. We open on December 2, 2026, and rates run through March 31, 2027.`,`Essas datas ainda não têm tarifa. Abrimos em 2 de dezembro de 2026 e a tarifa vai até 31 de março de 2027.`);
-K('al.pack',`<b>{name}</b>: 4 noches con desayuno.`,`<b>{name}</b>: 4 nights with breakfast.`,`<b>{name}</b>: 4 noites com café da manhã.`);
+K('al.nofare',`Esas fechas aún no tienen tarifa. Escríbenos y te ayudamos.`,`Those dates don't have rates yet. Write to us and we'll help.`,`Essas datas ainda não têm tarifa. Escreva-nos e ajudamos.`);
+K('al.load',`Consultando precios y disponibilidad…`,`Checking prices and availability…`,`Consultando preços e disponibilidade…`);K('al.pack',`<b>{name}</b>: 4 noches con desayuno.`,`<b>{name}</b>: 4 nights with breakfast.`,`<b>{name}</b>: 4 noites com café da manhã.`);
 K('al.pack.ny',`<b>{name}</b>: 4 noches con desayuno. Puedes sumar la cena de Año Nuevo.`,`<b>{name}</b>: 4 nights with breakfast. You can add the New Year's Eve dinner.`,`<b>{name}</b>: 4 noites com café da manhã. Você pode incluir a ceia de Ano Novo.`);
 K('al.ispack',`Esas fechas son de la {name} (4 noches, del {a} al {b}).`,`Those dates belong to the {name} (4 nights, {a} to {b}).`,`Essas datas são da {name} (4 noites, de {a} a {b}).`);
 K('al.seepack',`Ver esa escapada`,`See that getaway`,`Ver essa escapada`);
@@ -1354,7 +1354,10 @@ function mealCost(m,pp,nn){if(m.plan==='mp')return MP*pp*nn;if(m.plan==='pc')ret
 function syncBar(){var b=[].filter.call(document.querySelectorAll('.sbar'),function(x){return x.innerHTML&&x.offsetParent!==null})[0];document.body.classList.toggle('hasbar',!!b);if(b)document.body.style.setProperty('--barh',b.offsetHeight+'px')}
 function corto(r){return t('room.'+r.id+'.short')}
 function descr(sel){return ROOMS.filter(function(r){return sel[r.id]>0}).map(function(r){return sel[r.id]+' × '+corto(r)}).join(' + ')}
-function estadia(r,tipos){var s=0;tipos.forEach(function(x){s+=precioNoche(r,x)});return s}
+/* En vivo el precio lo manda el motor de reservas (única fuente). Los valores de ROOMS quedan solo para el modo demostración. */
+function cdmMotor(r){return ((LIVE.cache[S.kd]||{})[r.id])||null}
+function estadia(r,tipos){if(LIVE.on()){var o=cdmMotor(r);return o?o.total:0}var s=0;tipos.forEach(function(x){s+=precioNoche(r,x)});return s}
+function abonoHab(r,tipos){if(LIVE.on()){var o=cdmMotor(r);return o?o.abono:0}return precioNoche(r,tipos[0])}
 var MAINC={ci:'ci',co:'co',pp:'pp',alert:'alert',rooms:'rooms'},ESCC={ci:'eci',co:'eco',pp:'epp',alert:'ealert',rooms:'erooms',esc:true},ADVC={ci:'aci',co:'aco',pp:'app',alert:'aalert',rooms:'arooms',esc:true,adv:true};
 var ACT=[{id:'a0',p:null},{id:'a1',p:null},{id:'a2',p:null},{id:'a3',p:null},{id:'a4',p:null},{id:'a5',p:null}];
 function actN(a){return t('act.'+a.id)}
@@ -1376,13 +1379,20 @@ var LIVE={on:function(){return !!(window.CDM_CONFIG&&CDM_CONFIG.key)},cache:{},p
       if(window.turnstile)return run();var sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=run;sc.onerror=function(){ok(null)};document.head.appendChild(sc)})},
   tipo:{m:'matrimonial',t:'twin',r:'triple'},
   msg:function(c){return D.es['err.'+c]!=null?t('err.'+c):t('err.default')}};
+function cdmPrecios(ci,co,fin){var kd=ci+'|'+co;if(LIVE.pend[kd]){LIVE.pend[kd].push(fin);return}LIVE.pend[kd]=[fin];
+  function listo(cod){var w=LIVE.pend[kd]||[];delete LIVE.pend[kd];w.forEach(function(f){f(cod)})}
+  LIVE.api('GET','/disponibilidad?entrada='+ci+'&salida='+co).then(function(j){
+    if(!(j&&j.ok&&j.opciones)){listo((j&&j.codigo)||'default');return}
+    var m={};ROOMS.forEach(function(r){j.opciones.forEach(function(o){if(o.tipo===LIVE.tipo[r.id]&&+o.total_por_habitacion>0)m[r.id]={d:o.disponibles,total:+o.total_por_habitacion,abono:+o.abono_por_habitacion}})});
+    if(!Object.keys(m).length){listo('sin_tarifa');return}
+    LIVE.cache[kd]=m;listo(null)}).catch(function(){listo('default')})}
 function renderRooms(C,keep){
   C=(C&&C.rooms)?C:MAINC;S.ctx=C;
   var ci=$(C.ci).value,co=$(C.co).value,pp=+$(C.pp).value,al=$(C.alert),box=$(C.rooms);
   al.innerHTML='';box.innerHTML='';
   if(!ci||!co||co<=ci){al.innerHTML='<div class="warn">'+t('al.pick')+'</div>';return}
   var ns=noches(ci,co),tipos=ns.map(tipoNoche);
-  if(tipos.indexOf('fuera')>-1){al.innerHTML='<div class="warn">'+t('al.nofare')+'</div>';return}
+  if(!LIVE.on()&&tipos.indexOf('fuera')>-1){al.innerHTML='<div class="warn">'+t('al.nofare')+'</div>';return}
   var hasNav=tipos.indexOf('nav')>-1,hasNy=tipos.indexOf('ny')>-1,pk=null,rest=[];
   if(hasNav)rest.push('nav');if(hasNy)rest.push('ny');
   if(rest.length===1&&ci===PACKS[rest[0]].desde&&co===PACKS[rest[0]].hasta)pk=rest[0];
@@ -1394,15 +1404,16 @@ function renderRooms(C,keep){
     av[r.id]={ok:!!(libLib&&ns.every(function(d){return (BLOQ[d]||[]).indexOf(r.id)<0})),lib:!!libLib};
     if(av[r.id].ok)algunaLibre=true;
   });
-  if(LIVE.on()&&!pk){var kd=ci+'|'+co,dd=LIVE.cache[kd];
-    if(dd){ROOMS.forEach(function(r){var o=dd[LIVE.tipo[r.id]];if(o===0)av[r.id].ok=false;});algunaLibre=ROOMS.some(function(r){return av[r.id].ok})}
-    else if(!LIVE.pend[kd]){LIVE.pend[kd]=1;LIVE.api('GET','/disponibilidad?entrada='+ci+'&salida='+co).then(function(j){delete LIVE.pend[kd];if(j&&j.ok&&j.opciones){var m={};j.opciones.forEach(function(o){m[o.tipo]=o.disponibles});LIVE.cache[kd]=m;renderRooms(C)}})}}
+  var kd=ci+'|'+co;S.kd=kd;
+  if(LIVE.on()){var dd=LIVE.cache[kd];
+    if(!dd){al.innerHTML='<div class="note">'+t('al.load')+'</div>';cdmPrecios(ci,co,function(cod){if($(C.ci).value+'|'+$(C.co).value!==kd)return;if(!cod){renderRooms(C,keep);return}al.innerHTML='<div class="warn">'+(cod==='sin_tarifa'?t('al.nofare'):LIVE.msg(cod))+'</div>'});return}
+    ROOMS.forEach(function(r){var o=dd[r.id];if(!o||!o.d)av[r.id].ok=false});algunaLibre=ROOMS.some(function(r){return av[r.id].ok})}
   var ids=ROOMS.filter(function(r){return av[r.id].ok}).map(function(r){return r.id});
   ROOMS.forEach(function(r){
     var libre=av[r.id].ok,libLib=av[r.id].lib;
     var tot=estadia(r,tipos);
     var d=document.createElement('article');d.className='card room';
-    var uniq=tipos.filter(function(x,i){return tipos.indexOf(x)===i}).length===1,pn1=tot/ns.length;
+    var pn1=Math.round(tot/ns.length),uniq=LIVE.on()?(!!cdmMotor(r)&&pn1===cdmMotor(r).abono):tipos.filter(function(x,i){return tipos.indexOf(x)===i}).length===1;
     d.innerHTML='<div class="car"><div class="trk">'+r.imgs.map(function(u,i){return '<img src="'+u+'" alt="'+t('room.photo',{n:rn(r),i:i+1})+'" loading="lazy">'}).join('')+'</div><button class="cb2 pv" type="button" aria-label="'+t('car.prev')+'">‹</button><button class="cb2 nx" type="button" aria-label="'+t('car.next')+'">›</button><div class="dts">'+r.imgs.map(function(u,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div></div><div class="b"><h3>'+rn(r)+'</h3><div class="tags"><span>'+rbed(r)+'</span><span>'+t('room.upto',{n:r.cap})+'</span><span>'+t('room.bath')+'</span><span>'+t('room.bf')+'</span><span>'+t('room.ci')+'</span><button type="button" class="tgm">'+t('room.meals',{p:CLP(MP)})+'</button></div>'+
      (libre?(C.esc&&!C.adv?'<div class="price">'+CLP(tot)+' <small>'+t('room.pkg',{nn:nn(ns.length)})+'</small></div><div class="note">'+t('room.pkg.n')+'</div>':'<div class="price">'+CLP(pn1)+' <small>'+t(uniq?'room.pn':'room.pn.avg')+'</small></div>'+(ns.length>1?'<div class="note">'+t('room.stay',{nn:nn(ns.length),p:CLP(tot)})+'</div>':''))+'<div class="stp" data-r="'+r.id+'"><span>'+t('room.qty')+'</span><button type="button" class="mn" aria-label="'+t('stp.rm1')+'">−</button><b class="q">0</b><button type="button" class="mas" aria-label="'+t('stp.add1')+'">+</button></div>':'<div class="warn">'+(libLib?t('room.na'):t('room.held',{packs:rest.map(pkn).join(t('room.held.j'))}))+'</div>')+'</div>';
     box.appendChild(d);
@@ -1410,7 +1421,7 @@ function renderRooms(C,keep){
   if(rest.length&&!pk&&!algunaLibre){var P0=PACKS[rest[0]];al.innerHTML+='<div class="warn" style="margin-top:8px">'+t('al.ispack',{name:pkn(rest[0]),a:fmt(P0.desde),b:fmt(P0.hasta)})+' <button class="btn ghost" style="padding:6px 12px;margin-left:6px" id="setp" type="button">'+t('al.seepack')+'</button></div>';$('setp').onclick=function(){$('ci').value=P0.desde;$('co').value=P0.hasta;renderRooms()}}
   box.querySelectorAll('.car').forEach(function(c){var tr=c.querySelector('.trk'),ds=c.querySelectorAll('.dts i');function go(n){tr.scrollTo({left:n*tr.clientWidth,behavior:'smooth'})}c.querySelector('.pv').onclick=function(){var i=Math.round(tr.scrollLeft/tr.clientWidth);go(i<=0?ds.length-1:i-1)};c.querySelector('.nx').onclick=function(){var i=Math.round(tr.scrollLeft/tr.clientWidth);go(i>=ds.length-1?0:i+1)};tr.addEventListener('scroll',function(){var i=Math.round(tr.scrollLeft/tr.clientWidth);ds.forEach(function(d,k){d.classList.toggle('on',k===i)})},{passive:true})});
   function upd(){
-    var cap=0,n=0,tot=0;
+    var cap=0,n=0,tot=0;S.kd=kd;
     ROOMS.forEach(function(r){var k=S.sel[r.id]||0;cap+=k*r.cap;n+=k;if(av[r.id].ok)tot+=k*estadia(r,tipos);var e=box.querySelector('.stp[data-r="'+r.id+'"]');if(e){e.querySelector('.q').textContent=k;e.classList.toggle('on',k>0)}});
     S.cap=cap;S.nr=n;
     if(C.adv){advRefresh();return}
@@ -1445,7 +1456,7 @@ function calc(sel,ns,tipos,opt){
   diasP.forEach(function(d){var q=opt.plan&&opt.plan[d],x=cdmDia(q);if(!x.v)return;items.push([t('ck.meals',{d:fmt(d),txt:cdmTxt(q)}),x.v]);tot+=x.v});
   if(opt.nye){var v4=CENA*opt.nye;items.push([t('ck.nye',{n:opt.nye}),v4]);tot+=v4}
   var pend=0;ACT.forEach(function(a){var k=opt[a.id]||0;if(!k)return;if(a.p){var va=a.p*k;items.push([t('ck.act',{a:actN(a),n:k}),va]);tot+=va}else{items.push([t('ck.act',{a:actN(a),n:k}),t('tbc')]);pend++}});
-  var prim=0;ROOMS.forEach(function(r){prim+=(sel[r.id]||0)*precioNoche(r,tipos[0])});
+  var prim=0;ROOMS.forEach(function(r){prim+=(sel[r.id]||0)*abonoHab(r,tipos)});
   return {items:items,pend:pend,total:tot,habs:habs,anticipo:Math.min(prim,habs)};
 }
 function openModal(){$('modal').hidden=false}
@@ -1466,6 +1477,7 @@ function payDemo(o){var mb=$('mbox'),cod='CDM-'+Math.random().toString(36).slice
   mset(sim)}
 function openCheckout(){
   var K=S.ctx||MAINC,sel=JSON.parse(JSON.stringify(S.sel)),ci=$(K.ci).value,co=$(K.co).value,pp0=K.esc?0:+$(K.pp).value;
+  S.kd=ci+'|'+co;
   var ns=noches(ci,co),tipos=ns.map(tipoNoche),pack=S.pack,mb=$('mbox'),nr=0,cap0=0;
   ROOMS.forEach(function(r){var k=sel[r.id]||0;nr+=k;cap0+=k*r.cap});
   var opt={g:(pp0>=nr&&pp0<=cap0)?pp0:(K.esc?0:Math.min(Math.max(pp0,nr),cap0)),plan:{},nye:0,a0:0,a1:0,a2:0,a3:0,a4:0,a5:0,f:{}};
@@ -1636,12 +1648,12 @@ function advRefresh(){
   $('agq').onchange=function(){var v=+$('agq').value||0;AB={g:v,mp:0,pc:0,a:{}};advRefresh()};
   $('alist').innerHTML=ACT.map(function(a){return '<div class="act"><b>'+actN(a)+'</b>'+(g&&ACT_ON?'<div class="mstp" data-k="'+a.id+'" data-max="'+g+'"><button type="button" class="mn" aria-label="'+t('stp.rm')+'">−</button><b class="q">'+(AB.a[a.id]||0)+'</b><button type="button" class="mas" aria-label="'+t('stp.add')+'">+</button></div>':'<small class="pr">'+t('soon')+'</small>')+'</div>'}).join('');$('astep4').classList.toggle('soon',!ACT_ON);
   abBind($('astep3body'));abBind($('alist'));
-  var c=calc(S.sel,ns,tipos,abOpt());
+  S.kd=A.f+'|'+A.o;var c=calc(S.sel,ns,tipos,abOpt());
   $('abar').innerHTML='<div class="sl"><b>'+descr(S.sel)+'</b><br><span class="note">'+nn(nno)+' · '+t('rng',{a:fmt(A.f),b:fmt(A.o)})+(c.total>c.habs?t('adv.inc'):'')+(c.pend?t('adv.pend'):'')+'</span></div><div class="sr"><div class="tt">'+CLP(c.total)+'</div><button class="btn" id="ars" type="button"'+(g?'':' disabled')+'>'+t('bar.book')+'</button></div>';
   if(g)$('ars').onclick=advCk;
   syncBar()}
 function advCk(){
-  var ns=noches(A.f,A.o),tipos=ns.map(tipoNoche),c=calc(S.sel,ns,tipos,abOpt()),mb=$('mbox');openModal();
+  S.kd=A.f+'|'+A.o;var ns=noches(A.f,A.o),tipos=ns.map(tipoNoche),c=calc(S.sel,ns,tipos,abOpt()),mb=$('mbox');openModal();
   function draw(){
     MR=draw;
     mb.innerHTML='<h3 style="font-family:var(--serif)">'+t('esc.adv')+'</h3><div class="note">'+descr(S.sel)+' · '+t('rng',{a:fmt(A.f),b:fmt(A.o)})+' · '+t('guests',{n:AB.g})+'</div>'+
