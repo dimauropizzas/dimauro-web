@@ -749,7 +749,16 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <h3 style="font-size:24px;margin-bottom:10px" data-i18n="pz.h">El sabor artesanal de siempre, ahora en un nuevo hogar.</h3>
     <p class="note" style="font-size:16px;line-height:1.6;color:#2b2b2b;text-align:left;margin:0 0 12px" data-i18n="pz.p1"></p>
     <p class="note" style="font-size:16px;line-height:1.6;color:#2b2b2b;text-align:left;margin:0 0 12px" data-i18n="pz.p2"></p>
-    <a class="btn" href="https://menu.fu.do/casadimauro/qr-menu" target="_blank" rel="noopener" style="margin-top:12px" data-i18n="pz.menu">Revisa nuestra carta</a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px">
+      <div>
+        <a class="btn" href="https://menu.fu.do/casadimauro/qr-menu" target="_blank" rel="noopener" style="width:100%;justify-content:center;text-align:center;box-sizing:border-box" data-i18n="pz.menu">Ver carta del restaurante</a>
+        <p class="note" style="margin:6px 0 0" data-i18n="pz.menuDetail">Para disfrutar en Casa Di Mauro.</p>
+      </div>
+      <div>
+        <a class="btn ghost" href="https://www.dimauropizzas.cl/" target="_blank" rel="noopener" style="width:100%;justify-content:center;text-align:center;box-sizing:border-box" data-i18n="pz.delivery">Pedir delivery</a>
+        <p class="note" style="margin:6px 0 0" data-i18n="pz.deliveryDetail">Carta de productos disponibles para despacho.</p>
+      </div>
+    </div>
   </div>
   <div class="hero sec" style="max-width:640px;margin-left:auto;margin-right:auto;text-align:left">
     <img src="img/pizza-mojito.jpg" data-i18n-attr="alt:pz.alt1" alt="Pizza y mojito" loading="lazy">
@@ -1210,7 +1219,10 @@ K('wa.ask',`Hola, quiero consultar disponibilidad para una experiencia de grupo.
 K('pz.h',`El sabor artesanal de siempre, ahora en un nuevo hogar.`,`The artisanal flavor you know, now in a new home.`,`O mesmo sabor artesanal de sempre, agora em um novo lar.`);
 K('pz.p1',`En Di Mauro Pizzas, nos apasiona reunir a las familias y amigos alrededor de la buena mesa. Somos reconocidos por nuestras pizzas de masa artesanal, hamburguesas, waffles y coctelería, una propuesta gastronómica que nos ha valido excelentes calificaciones y el cariño de quienes nos visitan en Licán Ray.`,`At Di Mauro Pizzas, we love bringing families and friends together around a good table. We are known for our handmade-dough pizzas, burgers, waffles and cocktails, a menu that has earned us excellent ratings and the affection of everyone who visits us in Licán Ray.`,`Na Di Mauro Pizzas, adoramos reunir famílias e amigos em volta de uma boa mesa. Somos conhecidos pelas nossas pizzas de massa artesanal, hambúrgueres, waffles e coquetéis, uma proposta gastronômica que nos rendeu excelentes avaliações e o carinho de quem nos visita em Licán Ray.`);
 K('pz.p2',`Te esperamos en el restaurante de Casa Di Mauro en Licán Ray. Consulta nuestra carta para ver los platos y precios.`,`Visit us at the Casa Di Mauro restaurant in Licán Ray. Browse our menu for dishes and prices.`,`Esperamos você no restaurante da Casa Di Mauro, em Licán Ray. Consulte o cardápio para ver os pratos e preços.`);
-K('pz.menu',`Revisa nuestra carta`,`See our menu`,`Veja o nosso cardápio`);
+K('pz.menu',`Ver carta del restaurante`,`View restaurant menu`,`Ver cardápio do restaurante`);
+K('pz.menuDetail',`Para disfrutar en Casa Di Mauro.`,`For dining at Casa Di Mauro.`,`Para desfrutar na Casa Di Mauro.`);
+K('pz.delivery',`Pedir delivery`,`Order delivery`,`Pedir delivery`);
+K('pz.deliveryDetail',`Carta de productos disponibles para despacho.`,`Menu of items available for delivery.`,`Cardápio de itens disponíveis para entrega.`);
 K('pz.alt1',`Pizza y mojito`,`Pizza and mojito`,`Pizza e mojito`);
 K('pz.k',`Apertura al público · {d}, {h} h`,`Opening to the public · {d} at {h}`,`Abertura ao público · {d}, às {h}`);
 K('pz.s',`Pronto abrimos nuestras puertas`,`We open our doors soon`,`Em breve abrimos as nossas portas`);
