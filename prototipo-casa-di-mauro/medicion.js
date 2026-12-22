@@ -49,4 +49,51 @@
   s.crossOrigin = 'anonymous';
   s.src = 'https://eu-assets.i.posthog.com/static/array.js';
   document.head.appendChild(s);
+  /* Pasos de reserva (solo dimauro.cl). Solo nombres de pasos y códigos fijos: nunca nombre, teléfono, correo, fechas ni montos.
+     Se hace por fuera del código de reservas y todo va en try: si la medición falla, la reserva sigue igual. */
+  if (/(^|\.)dimauro\.cl$/.test(location.hostname) && location.hostname !== 'huesped.dimauro.cl') embudo(function (nombre, props) {
+    var q = window.posthog;
+    if (!q) return;
+    if (typeof q.capture === 'function') q.capture(nombre, props); else q.push(['capture', nombre, props]);
+  });
+
+  function embudo(medir) {
+    var BOTONES = {
+      hgo: ['reserva_buscar'], rsv: ['reserva_resumen'],
+      go: ['reserva_confirmar_clic', 'habitaciones'], rgo: ['reserva_confirmar_clic', 'escapada_romantica'],
+      vgo: ['reserva_confirmar_clic', 'escapada'], ggo: ['reserva_confirmar_clic', 'grupos']
+    };
+    document.addEventListener('click', function (e) {
+      try {
+        var t = e.target && e.target.closest ? e.target.closest('button,a') : null;
+        if (!t) return;
+        var href = t.getAttribute('href') || '';
+        if (href.indexOf('https://wa.me/') === 0) return medir('whatsapp_clic', {});
+        if (href.indexOf('tel:') === 0) return medir('llamada_clic', {});
+        var b = BOTONES[t.id];
+        if (b) return medir(b[0], b[1] ? { flujo: b[1] } : {});
+        var st = t.classList.contains('mas') ? t.closest('.stp[data-r]') : null;
+        if (st) medir('reserva_habitacion', { tipo: st.getAttribute('data-r') });
+      } catch (err) {}
+    }, true);
+
+    if (typeof window.fetch !== 'function') return;
+    var original = window.fetch;
+    window.fetch = function (url, opciones) {
+      var respuesta = original.apply(this, arguments);
+      try {
+        var m = /\/api\/(alojamiento|turismo)\/v1\/reservas(\/[^/?]+\/pago)?$/.exec(String(url));
+        if (m && opciones && opciones.method === 'POST') {
+          var linea = m[1], esPago = !!m[2];
+          respuesta.then(function (r) { return r.clone().json(); }).then(function (j) {
+            var ok = !!(j && j.ok);
+            var props = { linea: linea };
+            if (!ok) props.codigo = String((j && j.codigo) || 'sin_codigo').slice(0, 40);
+            medir(esPago ? (ok ? 'pago_iniciado' : 'pago_fallido') : (ok ? 'reserva_creada' : 'reserva_fallida'), props);
+          }).catch(function () {});
+        }
+      } catch (err) {}
+      return respuesta;
+    };
+  }
 })();
