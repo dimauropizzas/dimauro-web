@@ -64,6 +64,7 @@ export type Product = {
   allowPaidExtras?: boolean;
   allowObservations?: boolean;
   options?: ProductOption[];
+  available?: boolean; // false = no se muestra en el menú
 };
 
 export const ingredients: Ingredient[] = [
@@ -109,6 +110,7 @@ export const products: Product[] = [
     description: "Cualquier 2 pizzas del menú. La de menor precio queda al 50%.",
     price: 0,
     type: "promo_segunda_mitad",
+    available: false, // apagada el 23-12-2026; para volver a darla, borrar esta línea
     image: "/productos/promo-segunda-mitad.png",
   },
   {
