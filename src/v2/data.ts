@@ -64,6 +64,7 @@ export type Product = {
   allowPaidExtras?: boolean;
   allowObservations?: boolean;
   options?: ProductOption[];
+  available?: boolean; // false = no se muestra en el menú
 };
 
 export const ingredients: Ingredient[] = [
