@@ -34,7 +34,6 @@ type SelectorModal =
   | { type: "pizza-fixed"; productId: string }
   | { type: "custom-pizza" }
   | { type: "promo-two-pizzas" }
-  | { type: "promo-two-pizzas-drink" }
   | { type: "promo-dimauro" }
   | { type: "promo-segunda-mitad" }
   | null;
@@ -203,30 +202,8 @@ function isStoreOpen() {
 
   const hour = Number(chileHour);
 
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Santiago",
-    weekday: "long",
-  }).format(now).toLowerCase();
-
-// Domingo a viernes
-if (
-  [
-    "sunday",
-    "monday",
-    "tuesday",
-    "wednesday",
-    "thursday",
-    "friday",
-  ].includes(day)
-) {
-  return hour >= 18 && hour < 24;
-}
-  // Sábado
-  if (day === "saturday") {
-    return hour >= 13 || hour < 24;
-  }
-
-  return false;
+  // Todos los días de 18:00 a 23:00 (hora de Chile)
+  return hour >= 18 && hour < 23;
 }
   function getProductImage(product: any) {
   if (product.image) return product.image;
@@ -363,8 +340,6 @@ const autocompleteRef = useRef<any>(null);
     if (!p1 || !p2) return 0;
     return Math.round(Math.min(p1.price, p2.price) / 2);
   })();
-  const [promoTrago, setPromoTrago] = useState("pisco-sour");
-  const [promoTragoNote, setPromoTragoNote] = useState("");
 
   // Estados promo Di Mauro
   const [promoDiMauroSauce, setPromoDiMauroSauce] = useState("tomate");
@@ -531,17 +506,6 @@ const autocompleteRef = useRef<any>(null);
     setPromoTwoPizzasExtras1({});
     setPromoTwoPizzasExtras2({});
     setPromoTwoPizzasExtrasOpen(false);
-  }
-
-  function resetPromoTragoModal() {
-    setPromoTab("pizza1");
-    setPromoPizza1Sauce("tomate");
-    setPromoPizza2Sauce("tomate");
-    setPromoPizza1([]);
-    setPromoPizza2([]);
-    setPromoNote("");
-    setPromoTrago("pisco-sour");
-    setPromoTragoNote("");
   }
 
   function resetCustomPizzaModal() {
@@ -956,8 +920,7 @@ useEffect(() => {
         </div>
 
         <div className="menuv2-closed-schedule">
-          <div>Domingo a Viernes: 18:00 a 00:00</div>
-          <div>Sábado: 13:00 a 00:00</div>
+          <div>Todos los días: 18:00 a 23:00</div>
         </div>
       </div>
 
@@ -1082,7 +1045,6 @@ useEffect(() => {
                       product.type === "selector-custom-pizza" ||
                       product.type === "pizza_fixed" ||
                       product.type === "promo_pizzas" ||
-                      product.type === "promo_pizzas_drink" ||
                       product.type === "promo_dimauro" ||
                       product.type === "promo_segunda_mitad" ||
                       product.type === "simple";
@@ -1123,11 +1085,6 @@ useEffect(() => {
                         ? () => {
                             resetPromoModal();
                             openSelector({ type: "promo-two-pizzas" });
-                          }
-                        : product.type === "promo_pizzas_drink"
-                        ? () => {
-                            resetPromoTragoModal();
-                            openSelector({ type: "promo-two-pizzas-drink" });
                           }
                         : product.type === "promo_dimauro"
                         ? () => {
@@ -1790,100 +1747,6 @@ useEffect(() => {
                   }}
                 >
                   Agregar al carrito · {formatCLP(promoTwoPizzasPrice + promoTwoPizzasExtrasTotal)}
-                </button>
-              </div>
-            )}
-
-            {modal.type === "promo-two-pizzas-drink" && (
-              <div className="menuv2-modal-body">
-                <div className="menuv2-modal-subtitle">Elige salsa y 3 ingredientes por pizza</div>
-
-                <div className="menuv2-chip-group">
-                  <button className={promoTab === "pizza1" ? "menuv2-chip menuv2-chip--active" : "menuv2-chip"} onClick={() => setPromoTab("pizza1")}>Pizza 1</button>
-                  <button className={promoTab === "pizza2" ? "menuv2-chip menuv2-chip--active" : "menuv2-chip"} onClick={() => setPromoTab("pizza2")}>Pizza 2</button>
-                </div>
-
-                <div className="menuv2-modal-subtitle">Salsa base</div>
-                <div className="menuv2-chip-group">
-                  {promoPizzaSauces.map((sauce) => (
-                    <button
-                      key={`drink-${promoTab}-${sauce.id}`}
-                      className={(promoTab === "pizza1" ? promoPizza1Sauce : promoPizza2Sauce) === sauce.id ? "menuv2-chip menuv2-chip--active" : "menuv2-chip"}
-                      onClick={() => {
-                        if (promoTab === "pizza1") setPromoPizza1Sauce(sauce.id);
-                        else setPromoPizza2Sauce(sauce.id);
-                      }}
-                    >
-                      {sauce.name}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="menuv2-modal-subtitle">
-                  Ingredientes ({promoTab === "pizza1" ? promoPizza1.length : promoPizza2.length}/3)
-                </div>
-
-                <div className="menuv2-ingredient-list">
-                  {promoPizzaIngredients.map((ingredient) => {
-                    const selectedList = promoTab === "pizza1" ? promoPizza1 : promoPizza2;
-                    const setter = promoTab === "pizza1" ? setPromoPizza1 : setPromoPizza2;
-                    const qty = selectedList.filter((item) => item === ingredient.id).length;
-
-                    return (
-                      <div key={`drink-${promoTab}-${ingredient.id}`} className="menuv2-ingredient-row">
-                        <span>{ingredient.name}</span>
-                        <div className="menuv2-counter-row">
-                          <button className="menuv2-counter-btn" onClick={() => changePromoIngredientQty(ingredient.id, -1, setter)}>−</button>
-                          <span className="menuv2-counter-value">{qty}</span>
-                          <button className="menuv2-counter-btn" onClick={() => changePromoIngredientQty(ingredient.id, 1, setter)}>+</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="menuv2-modal-subtitle">Trago a elección (1 litro)</div>
-                <div className="menuv2-chip-group">
-                  <button
-                    className={promoTrago === "pisco-sour" ? "menuv2-chip menuv2-chip--active" : "menuv2-chip"}
-                    onClick={() => setPromoTrago("pisco-sour")}
-                  >
-                    Pisco Sour
-                  </button>
-                  <button
-                    className={promoTrago === "mojito-tradicional" ? "menuv2-chip menuv2-chip--active" : "menuv2-chip"}
-                    onClick={() => setPromoTrago("mojito-tradicional")}
-                  >
-                    Mojito Tradicional
-                  </button>
-                </div>
-
-                <input className="menuv2-note-input" type="text" maxLength={30} placeholder="Observaciones" value={promoTragoNote} onChange={(e) => setPromoTragoNote(e.target.value)} />
-
-                <button
-                  className="menuv2-modal-add"
-                  disabled={promoPizza1.length !== 3 || promoPizza2.length !== 3}
-                  onClick={() => {
-                    if (promoPizza1.length !== 3 || promoPizza2.length !== 3) return;
-
-                    const pizza1Text = promoPizza1.map((id) => ingredients.find((item) => item.id === id)?.name || id).join(", ");
-                    const pizza2Text = promoPizza2.map((id) => ingredients.find((item) => item.id === id)?.name || id).join(", ");
-                    const sauce1Name = promoPizzaSauces.find((item) => item.id === promoPizza1Sauce)?.name || promoPizza1Sauce;
-                    const sauce2Name = promoPizzaSauces.find((item) => item.id === promoPizza2Sauce)?.name || promoPizza2Sauce;
-                    const tragoName = promoTrago === "pisco-sour" ? "Pisco Sour" : "Mojito Tradicional";
-
-                    addToCart({
-                      id: `promo-2-pizzas-trago-${promoPizza1Sauce}-${promoPizza1.join("-")}-${promoPizza2Sauce}-${promoPizza2.join("-")}-${promoTrago}-${promoTragoNote || "sin-nota"}`,
-                      name: "2 Pizzas + Trago",
-                      price: 29900,
-                      description: `Pizza 1: Salsa ${sauce1Name}, mozzarella, ${pizza1Text} · Pizza 2: Salsa ${sauce2Name}, mozzarella, ${pizza2Text} · Trago: ${tragoName} (litro)${promoTragoNote ? ` · Obs: ${promoTragoNote}` : ""}`,
-                    });
-
-                    resetPromoTragoModal();
-                    closeModal();
-                  }}
-                >
-                  Agregar al carrito · {formatCLP(29900)}
                 </button>
               </div>
             )}
