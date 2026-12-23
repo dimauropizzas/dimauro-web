@@ -19,7 +19,6 @@ export type ProductType =
   | "selector-happy-hour"
   | "selector-drinks"
   | "selector-beer"
-  | "promo_pizzas_drink"
   | "promo_dimauro"
   | "promo_segunda_mitad"
   | "hidden";
