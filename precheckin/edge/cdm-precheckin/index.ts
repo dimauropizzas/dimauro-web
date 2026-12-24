@@ -1,7 +1,7 @@
 // CASA DI MAURO — PRE-CHECK-IN · API pública (Supabase Edge Function `cdm-precheckin`, sin JWT).
 // La usa dimauro.cl/precheckin.html con el token del link que recibe el huésped. Toda la validación vive en la base
 // (precheckin_ver / precheckin_guardar, docs/cdm_pre_01_precheckin.sql en atiende-app); aquí solo: origen, límite por IP y normalización.
-//   POST ?op=ver      {t}          → {ok, nombre, llegada, salida, personas, habitaciones, completado}
+//   POST ?op=ver      {t}          → {ok, nombre, llegada, salida, personas, habitaciones, completado, telefono}
 //   POST ?op=guardar  {t, datos}   → {ok} | {ok:false, codigo, campos?}
 // No envía mensajes ni toca reservas.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -41,6 +41,16 @@ function normalizar(d: Record<string, unknown>) {
   };
 }
 
+/** Teléfono que ya tenemos (del link o de la reserva), para que el huésped no lo escriba de nuevo. Si falla, queda vacío. */
+async function telefonoDe(token: string): Promise<string> {
+  const { data: p } = await sb.from('precheckin').select('cliente_id, reserva_ids, telefono_reserva').eq('token', token).maybeSingle();
+  if (!p) return '';
+  if (p.telefono_reserva) return String(p.telefono_reserva);
+  if (!p.reserva_ids?.length) return '';
+  const { data: rs } = await sb.from('reservas').select('telefono').eq('cliente_id', p.cliente_id).in('id', p.reserva_ids);
+  return String(rs?.find((r) => r.telefono)?.telefono ?? '');
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   try {
@@ -54,7 +64,7 @@ Deno.serve(async (req) => {
     if (op === 'ver') {
       const { data, error } = await sb.rpc('precheckin_ver', { p_token: b.t });
       if (error) throw new Error(error.message);
-      return json(req, data?.ok ? 200 : 404, data);
+      return json(req, data?.ok ? 200 : 404, data?.ok ? { ...data, telefono: await telefonoDe(b.t) } : data);
     }
     if (op === 'guardar') {
       if (!b.datos || typeof b.datos !== 'object' || Array.isArray(b.datos)) return json(req, 400, { ok: false, codigo: 'datos_invalidos' });

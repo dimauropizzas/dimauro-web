@@ -198,6 +198,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
   llamar('ver', { t: T }).then(function (d) {
     if (!d || !d.ok) { estado('err', (d && t(d.codigo)) ? d.codigo : 'link_invalido'); return; }
     info = d; aplicar();
+    if (d.telefono) document.querySelector('[name=telefono]').value = d.telefono;
     document.getElementById('f').classList.remove('oculto');
     var personas = Math.max(0, (d.personas || 1) - 1); if (personas === 0) document.getElementById("fs-acomp").hidden = true;
     if (d.completado) estado('info', 'ya'); else document.getElementById('estado').className = '';
