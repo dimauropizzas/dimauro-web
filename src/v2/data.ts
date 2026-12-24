@@ -114,6 +114,7 @@ export const products: Product[] = [
   },
   {
     id: "promo-dimauro",
+    available: false, // apagada el 23-12-2026; para volver a darla, borrar esta línea
     category: "promos",
     tags: ["promos"],
     name: "Promo Parejas",
@@ -136,6 +137,7 @@ export const products: Product[] = [
   },
   {
     id: "promo-burger-2x",
+    available: false, // apagada el 23-12-2026; para volver a darla, borrar esta línea
     category: "promos",
     name: "Promo Burger 2x",
     shortDescription: "Elige 2 burgers: Rukapillán, Lanín o Llaima",
