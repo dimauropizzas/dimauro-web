@@ -605,7 +605,7 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <div class="rrow">
       <div class="field"><label for="hci" data-i18n="f.in">Llegada</label><input id="hci" type="date" min="2026-12-02" max="2027-12-31" value="2026-12-04"></div>
       <div class="field"><label for="hco" data-i18n="f.out">Salida</label><input id="hco" type="date" min="2026-12-03" max="2028-01-01" value="2026-12-06"></div>
-      <div class="field"><label for="hpp" data-i18n="f.pp">Personas</label><select id="hpp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div class="field"><label for="hpp" data-i18n="f.pp">Personas</label><select id="hpp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
       <button type="button" class="btn" id="hgo" data-i18n="home.go">Ver disponibilidad</button>
     </div>
     <div class="stay-events" id="agenda-home" role="status" aria-atomic="true" hidden></div>
@@ -628,7 +628,7 @@ html[lang="es"] .legal,html[lang="es"] .nes{display:none!important}
     <div class="row">
       <div class="field"><label for="ci" data-i18n="f.in">Llegada</label><input id="ci" type="date" min="2026-12-02" max="2027-12-31" value="2026-12-04"></div>
       <div class="field"><label for="co" data-i18n="f.out">Salida</label><input id="co" type="date" min="2026-12-03" max="2028-01-01" value="2026-12-06"></div>
-      <div class="field"><label for="pp" data-i18n="f.pp">Personas</label><select id="pp"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div class="field"><label for="pp" data-i18n="f.pp">Personas</label><select id="pp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
     </div>
     <div class="stay-events" id="agenda-alojamiento" role="status" aria-atomic="true" hidden></div>
     <div id="alert" style="margin-top:10px"></div>
@@ -1357,7 +1357,7 @@ function tipoNoche(iso){
 function noches(ci,co){var a=[],d=FEC(ci),e=FEC(co);while(d<e){a.push(ISO(d));d=new Date(d.getTime()+864e5)}return a}
 function precioNoche(r,tp){return (tp==='baja')?r.baja:(tp==='ny'?r.ny:r.alta)}
 function RM(id){return ROOMS.filter(function(x){return x.id===id})[0]}
-var MAXH=4;
+var MAXH=4,MAXH_ESTADIA=6; // El motor permite hasta seis habitaciones por IP en una reserva web.
 var S={pack:null,sel:{m:0,t:0,r:0}};
 
 var ALM=15000,CEN15=15000;
@@ -1454,7 +1454,7 @@ function renderRooms(C,keep){
       $('mgo').onclick=function(){closeModal();var f=box.querySelector('.room');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}})}});
     var bar=document.createElement('div');bar.className='sbar';box.appendChild(bar);
     box.querySelectorAll('.stp').forEach(function(e){var id=e.getAttribute('data-r');
-      e.querySelector('.mas').onclick=function(){var n=0;for(var k in S.sel)n+=S.sel[k];if(n<MAXH){S.sel[id]++;upd()}};
+      e.querySelector('.mas').onclick=function(){var n=0;for(var k in S.sel)n+=S.sel[k];if(n<(C.esc?MAXH:MAXH_ESTADIA)&&(!LIVE.on()||(S.sel[id]||0)<(LIVE.cache[kd][id]||{}).d)){S.sel[id]++;upd()}};
       e.querySelector('.mn').onclick=function(){if(S.sel[id]>0){S.sel[id]--;upd()}}});
     upd();
   }
