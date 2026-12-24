@@ -141,6 +141,24 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
   document.querySelectorAll('[data-t]').forEach(function (el) { ES[el.getAttribute('data-t')] = ES[el.getAttribute('data-t')] || el.textContent; });
   var lang = (q.get('lang') || navigator.language || 'es').slice(0, 2); if (!L[lang]) lang = 'es';
   var info = null;
+  /* PAISES: lista cerrada (se guarda siempre el nombre en español: «Chile», nunca «chileno/chilena»). Si el teléfono no la soporta, queda el texto libre. */
+  var ISO = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE ZA ZM ZW'.split(' ');
+  function llenarPais(sel) {
+    var actual = sel.value || 'Chile', es = new Intl.DisplayNames(['es'], { type: 'region' }), loc = new Intl.DisplayNames([lang], { type: 'region' });
+    var items = ISO.map(function (c) { return { c: c, v: es.of(c), n: loc.of(c) }; }).sort(function (a, b) { return a.n.localeCompare(b.n, lang); });
+    var primero = ['CL', 'AR', 'BR'].map(function (c) { return items.filter(function (i) { return i.c === c; })[0]; });
+    sel.innerHTML = '';
+    primero.concat(null, items).forEach(function (i) { var o = i ? new Option(i.n, i.v) : new Option('──────', ''); if (!i) o.disabled = true; sel.add(o); });
+    sel.value = actual;
+  }
+  function aLista(input) {
+    if (!window.Intl || !Intl.DisplayNames) return;
+    var sel = document.createElement('select');
+    ['name', 'data-k'].forEach(function (a) { if (input.hasAttribute(a)) sel.setAttribute(a, input.getAttribute(a)); });
+    sel.required = input.required; sel.setAttribute('data-pais', '');
+    input.replaceWith(sel); llenarPais(sel);
+  }
+  /* FIN PAISES */
   function t(k) { var v = (lang !== 'es' && L[lang][k] !== undefined) ? L[lang][k] : ES[k]; return v; }
   function fecha(iso, l) { try { return new Date(iso + 'T12:00:00').toLocaleDateString(l === 'en' ? 'en-GB' : l === 'pt' ? 'pt-BR' : 'es-CL', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return iso; } }
   function aplicar() {
@@ -148,6 +166,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
     document.querySelectorAll('.acomp').forEach(etiquetasAcomp);
+    document.querySelectorAll('select[data-pais]').forEach(llenarPais);
     if (info) { var r = document.getElementById('resumen'); r.textContent = t('resumen')(info); r.classList.remove('oculto'); }
   }
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { lang = b.dataset.l; aplicar(); }); });
@@ -162,6 +181,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
       '<div class="fila"><label class="check"><input type="checkbox" data-k="menor"> <span data-a="a_menor"></span></label><label><span data-a="a_edad"></span><input data-k="edad" inputmode="numeric" maxlength="3"></label></div>' +
       '<button type="button" class="mini" data-a="quitar"></button>';
     d.querySelector('button').addEventListener('click', function () { d.remove(); });
+    aLista(d.querySelector('[data-k=nacionalidad]'));
     etiquetasAcomp(d); document.getElementById('acomps').appendChild(d);
   }
   document.getElementById('addAcomp').addEventListener('click', addAcomp);
@@ -171,6 +191,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     return fetch(API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, codigo: 'error' }; }); });
   }
+  ['nacionalidad', 'pais_residencia'].forEach(function (n) { aLista(document.querySelector('[name=' + n + ']')); });
   aplicar();
   if (!/^[0-9a-f]{48}$/.test(T)) { estado('err', 'link_invalido'); return; }
   estado('info', 'cargando');
@@ -178,7 +199,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     if (!d || !d.ok) { estado('err', (d && t(d.codigo)) ? d.codigo : 'link_invalido'); return; }
     info = d; aplicar();
     document.getElementById('f').classList.remove('oculto');
-    var personas = Math.max(0, (d.personas || 1) - 1); if (personas === 0) document.getElementById("fs-acomp").hidden = true; for (var i = 0; i < Math.min(personas, 8); i++) addAcomp();
+    var personas = Math.max(0, (d.personas || 1) - 1); if (personas === 0) document.getElementById("fs-acomp").hidden = true;
     if (d.completado) estado('info', 'ya'); else document.getElementById('estado').className = '';
   }).catch(function () { estado('err', 'red'); });
   document.getElementById('f').addEventListener('submit', function (ev) {
