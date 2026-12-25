@@ -187,6 +187,38 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
   document.getElementById('addAcomp').addEventListener('click', addAcomp);
   document.querySelector('[name=hora_desayuno]').addEventListener('change', function (e) { document.getElementById('desOtro').hidden = e.target.value !== 'otro'; });
   document.getElementById('factura').addEventListener('change', function (e) { document.getElementById('facturaDatos').classList.toggle('oculto', !e.target.checked); });
+  /* Corregir: deja en el formulario lo que ya se había enviado. */
+  function poner(el, valor) {
+    if (!el || valor === undefined || valor === null || valor === '') return;
+    var s = String(valor);
+    if (el.tagName === 'SELECT' && !Array.prototype.some.call(el.options, function (o) { return o.value === s; })) el.add(new Option(s, s));
+    el.value = s;
+  }
+  function rellenar(x) {
+    var f = document.getElementById('f'), e = f.elements;
+    ['tipo_documento', 'numero_documento', 'nacionalidad', 'pais_residencia', 'email', 'telefono', 'alergias'].forEach(function (n) { poner(e[n], x[n]); });
+    if (x.alergias) e.consentimiento_alergias.checked = true;
+    /* El desayuno de las 11:00 u otro horario se guarda al inicio de los comentarios: se devuelve a su campo. */
+    var com = x.comentarios || '', m = /^Desayuno: (.*?)\.(?=\s|$)\s*/.exec(com), hora = x.hora_desayuno || '';
+    if (m) {
+      com = com.slice(m[0].length);
+      if (m[1] === '11:00') hora = '11:00';
+      else { hora = 'otro'; poner(e.desayuno_otro, m[1] === 'otro horario' ? '' : m[1]); }
+    }
+    poner(e.hora_desayuno, hora); document.getElementById('desOtro').hidden = hora !== 'otro';
+    poner(e.comentarios, com);
+    if (x.factura) {
+      e.factura.checked = true; document.getElementById('facturaDatos').classList.remove('oculto');
+      poner(e.f_rut, x.factura.rut); poner(e.f_razon_social, x.factura.razon_social); poner(e.f_giro, x.factura.giro); poner(e.f_direccion, x.factura.direccion);
+    }
+    (x.acompanantes || []).forEach(function (a) {
+      document.getElementById('fs-acomp').hidden = false; addAcomp();
+      var d = document.getElementById('acomps').lastElementChild;
+      ['nombre', 'documento', 'nacionalidad', 'telefono', 'edad'].forEach(function (k) { poner(d.querySelector('[data-k="' + k + '"]'), a[k]); });
+      d.querySelector('[data-k="menor"]').checked = !!a.menor;
+    });
+    e.consentimiento.checked = true; /* ya lo aceptó al enviarlo la primera vez */
+  }
   function llamar(op, cuerpo) {
     return fetch(API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, codigo: 'error' }; }); });
@@ -201,6 +233,7 @@ footer{text-align:center;border-top:1px solid #c5af77;margin-top:22px;padding-to
     if (d.telefono) document.querySelector('[name=telefono]').value = d.telefono;
     document.getElementById('f').classList.remove('oculto');
     var personas = Math.max(0, (d.personas || 1) - 1); if (personas === 0) document.getElementById("fs-acomp").hidden = true;
+    if (d.datos) rellenar(d.datos);
     if (d.completado) estado('info', 'ya'); else document.getElementById('estado').className = '';
   }).catch(function () { estado('err', 'red'); });
   document.getElementById('f').addEventListener('submit', function (ev) {
